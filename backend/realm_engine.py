@@ -133,6 +133,8 @@ def forecast(m, stats, tactic, cfg):
             "loss_damage": round(max(0, m["loss_damage"] * tactic["damage_multiplier"] - stats["armor"]), 2)}
 
 def mission_reason(p, mission, faction, now=None):
+    if p.get("combat_id"):
+        return "Finish your encounter in Combat & Battles first."
     now = now or now_utc()
     if p.get("status") in {"hospital", "jail"}:
         return "Recover or finish your sentence before departing."

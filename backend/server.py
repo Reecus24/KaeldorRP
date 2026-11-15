@@ -6,6 +6,7 @@ import routes.realm  # noqa: F401
 import routes.world  # noqa: F401
 import routes.map_editor  # noqa: F401
 import routes.world_life  # noqa: F401
+import routes.combat  # noqa: F401
 
 app = FastAPI(title="Kaeldor RPG API")
 
@@ -244,6 +245,9 @@ async def startup():
     await db.businesses.create_index("player_id")
     await db.notifications.create_index([("player_id", 1), ("ts", -1)])
     await db.world_chat.create_index([("ts", -1)])
+    await db.combat_battles.create_index("id", unique=True)
+    await db.combat_battles.create_index([("status", 1), ("region", 1)])
+    await db.combat_battles.create_index("member_ids")
     await db.messages.create_index([("thread_id", 1), ("ts", 1)])
     await db.messages.create_index([("to_player_id", 1), ("read", 1)])
     await db.players.create_index("last_seen")

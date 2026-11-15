@@ -141,6 +141,12 @@ class PlayerOperationRoute(APIRoute):
                     user_id = target["user_id"]
             async with player_operation(db, user_id):
                 async with business_operations(db, user_id):
+                    if request.method not in ("GET", "HEAD", "OPTIONS") and not request.url.path.startswith(("/api/combat", "/api/admin", "/api/world/chat", "/api/world/status", "/api/messages", "/api/chat", "/api/auth")):
+                        raw = await db.players.find_one({"user_id": user_id}, {"combat_id": 1})
+                        if raw and raw.get("combat_id"):
+                            p = await get_state(user)
+                            if p.get("combat_id"):
+                                raise HTTPException(409, "Finish your encounter in Combat & Battles first. RP chat remains available.")
                     return await handler(request)
 
         return serialized
@@ -279,6 +285,8 @@ def decorate_employment_live(e, cfg, g_now):
 
 
 def activity_block_reason(p):
+    if p.get("combat_id"):
+        return "Finish your encounter in Combat & Battles first."
     if p.get("status") == "jail":
         return "You are in dungeon. Wait it out or post bail."
     if p.get("status") == "hospital":

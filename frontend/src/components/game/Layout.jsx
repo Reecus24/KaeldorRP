@@ -20,6 +20,7 @@ const NAV = [
     { section: "The March" },
     { to: "/", label: "Open World", icon: CompassWorld, end: true },
     { to: "/realm", label: "Oaths & Expeditions", icon: Swords },
+    { to: "/combat", label: "Combat & Battles", icon: Swords },
     { section: "Life" },
     { to: "/village", label: "Village", icon: LayoutDashboard, end: true },
     { to: "/journey", label: "Chronicle", icon: ScrollText },
@@ -208,7 +209,7 @@ export default function Layout({ children }) {
     const [mobileNav, setMobileNav] = useState(false);
     const [mobileNeeds, setMobileNeeds] = useState(false);
     const location = useLocation();
-    const focusedPage = location.pathname === "/" || location.pathname === "/world" || location.pathname === "/village" || location.pathname === "/realm" || location.pathname === "/journey" || location.pathname.startsWith("/businesses") || location.pathname === "/admin";
+    const focusedPage = location.pathname === "/" || location.pathname === "/world" || location.pathname === "/village" || location.pathname === "/realm" || location.pathname === "/combat" || location.pathname === "/journey" || location.pathname.startsWith("/businesses") || location.pathname === "/admin";
 
     const isAdmin = user?.role === "admin";
     const status = player?.status || "free";
@@ -332,6 +333,7 @@ export default function Layout({ children }) {
                         <ActivityPanel compact />
                     </div>
 
+                    {player?.combat_id && <div className="combat-active-banner"><span>A shared encounter is in progress.</span><NavLink to="/combat">Return to combat</NavLink></div>}
                     <div className="animate-fade">{children}</div>
                 </main>
 

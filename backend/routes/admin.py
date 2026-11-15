@@ -4,6 +4,7 @@ from config_schema import merge_config, validate_config, validate_content, valid
 from journey_engine import COLLECTIONS as JOURNEY_COLLECTIONS, validate_definition
 from realm_engine import COLLECTIONS as REALM_COLLECTIONS, validate_definition as validate_realm
 from world_engine import COLLECTIONS as WORLD_COLLECTIONS, validate_definition as validate_world
+from combat_engine import COLLECTIONS as COMBAT_COLLECTIONS, validate_definition as validate_combat
 
 
 @api.get("/admin/journey/templates")
@@ -47,6 +48,8 @@ async def admin_create(ctype: str, body: dict, admin: dict = Depends(admin_user)
     body.pop("_id", None)
     try:
         validate_content(body)
+        if ctype in COMBAT_COLLECTIONS:
+            validate_combat(ctype, body)
         if ctype in WORLD_COLLECTIONS:
             validate_world(ctype, body)
         if ctype in REALM_COLLECTIONS:
@@ -75,6 +78,8 @@ async def admin_update(ctype: str, item_id: str, body: dict, admin: dict = Depen
     body["id"] = item_id
     try:
         validate_content(body)
+        if ctype in COMBAT_COLLECTIONS:
+            validate_combat(ctype, {k: v for k, v in {**existing, **body}.items() if k != "_id"})
         if ctype in WORLD_COLLECTIONS:
             validate_world(ctype, {k: v for k, v in {**existing, **body}.items() if k != "_id"})
         if ctype in REALM_COLLECTIONS:

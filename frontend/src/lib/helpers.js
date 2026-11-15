@@ -97,6 +97,7 @@ export const SKILL_LABELS = {
 export function statusLabel(status) {
     const map = {
         free: "Free",
+        combat: "In Combat",
         busy: "Busy",
         working: "Working",
         studying: "Studying",

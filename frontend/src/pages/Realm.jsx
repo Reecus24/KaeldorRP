@@ -33,6 +33,7 @@ export default function Realm() {
     const missions = world.missions.filter(m => !m.faction_id || m.faction_id === f?.id);
     return <div className="space-y-6">
         <SectionTitle icon={Swords} kicker="Beyond the village" title="Oaths & Expeditions" sub="A peasant's hands can carry a banner, a blade, or both. Choose what your name will mean." />
+        <Link to="/combat" className="realm-text-link"><Swords size={17}/>Fight together, face animals or take your place in an army battle <ArrowRight size={16}/></Link>
         {error && <p role="alert" className="text-neon-red">{error}</p>}
         <div className="realm-banner realm-banner-small">
             <div className="relative z-10 p-6 sm:p-8 max-w-xl">

@@ -234,6 +234,8 @@ def npc_region(npc, cfg, at=None):
 
 
 def busy_reason(p):
+    if p.get("combat_id"):
+        return "Finish your encounter in Combat & Battles first."
     if p.get("status") in ("hospital", "jail"):
         return "You must finish recovery or detention first."
     if p.get("current_activity") or p.get("on_shift") or p.get("registered_shift"):

@@ -7,6 +7,8 @@ Play together through local, world and private RP chats, visible locations, shar
 and cooperative goals. Weighted weather and travel encounters make journeys part of the story.
 
 See [Open-world RP and Owner guide](docs/OPEN_WORLD_RP.md) for the current systems and limits.
+
+See [Combat, co-op battles and Owner picker controls](docs/COMBAT.md) for NPC/animal encounters, shared rounds, army objectives and editable combat rules.
 NPC dialogue currently uses written responses and per-character memories; a self-hosted AI is planned later.
 
 ## Local setup

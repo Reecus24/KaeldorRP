@@ -690,10 +690,18 @@ async def advance_player_time(db, p, cfg, last, now, mood_bonus=0.0):
     cursor = min(last, now)
     ts = cfg["time_scale"]
     care = {**game_models.DEFAULT_CONFIG["hospital"], **cfg.get("hospital", {})}
+    battle = None
+    if p.get("combat_id"):
+        import combat_engine
+        battle = await combat_engine.load_battle(db, p["combat_id"], now)
+        if not battle:
+            p["combat_id"] = None
     while True:
         token = _event_time.set(cursor)
         try:
             await release_confinement(db, p, now=cursor, cfg=cfg)
+            if battle:
+                await combat_engine.apply_pending(db, p, cfg, battle, cursor)
             act = p.get("current_activity")
             if act and parse_dt(act["ends_at"]) <= cursor:
                 await complete_activity(db, p, cfg, at=cursor)
@@ -706,6 +714,9 @@ async def advance_player_time(db, p, cfg, last, now, mood_bonus=0.0):
         act = p.get("current_activity")
         rs = p.get("registered_shift") or {}
         deadlines = [now]
+        if battle:
+            deadlines.extend(parse_dt(e["at"]) for e in battle["effects"]
+                             if e["seq"] > p.get("combat_cursor", 0) and cursor < parse_dt(e["at"]) <= now)
         for value in ((act or {}).get("ends_at"), rs.get("start_real"), p.get("hospital_until"), p.get("jail_until")):
             dt = parse_dt(value)
             if dt and cursor < dt <= now:
@@ -873,7 +884,9 @@ async def resolve_player(db, p):
 
     # finalize status
     if p.get("status") not in ("jail", "hospital"):
-        if p.get("current_activity"):
+        if p.get("combat_id"):
+            p["status"] = "combat"
+        elif p.get("current_activity"):
             p["status"] = "busy"
         elif p.get("on_shift"):
             p["status"] = "working"

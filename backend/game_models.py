@@ -1,5 +1,6 @@
 """Kaeldor RPG - core data models, defaults and helpers."""
 import uuid
+from combat_content import COMBAT_CONFIG
 from datetime import datetime, timezone
 
 
@@ -115,6 +116,7 @@ DEFAULT_CONFIG = {
     "world": WORLD_CONFIG,
     "world_map": DEFAULT_WORLD_MAP,
     "world_life": LIFE_CONFIG,
+    "combat": COMBAT_CONFIG,
     "realm": {
         "faction_rejoin_hours": 72.0,
         "base_power": 5.0, "power_per_level": 2.0, "power_per_fitness": 2.0,

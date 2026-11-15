@@ -2,6 +2,7 @@ import "@/App.css";
 import "@/realm.css";
 import World from "@/pages/World";
 import Realm from "@/pages/Realm";
+import Combat from "@/pages/Combat";
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
@@ -104,6 +105,7 @@ function AppRoutes() {
                 <Route path="/village" element={<Dashboard />} />
                 <Route path="/journey" element={<Journey />} />
                 <Route path="/realm" element={<Realm />} />
+                <Route path="/combat" element={<Combat />} />
                 <Route path="/home" element={<HomeNeeds />} />
                 <Route path="/skills" element={<Skills />} />
                 <Route path="/jobs" element={<JobCenter />} />
