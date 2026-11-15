@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { worldLabel } from "@/lib/helpers";
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -23,12 +24,12 @@ function ApplicationsPanel({ apps, onAccept, onRemove, onClearAll, busy }) {
     return (
         <Panel className="p-4" data-testid="npc-applications">
             <div className="flex items-center justify-between mb-3">
-                <div className="font-display font-bold text-white flex items-center gap-2"><FileText className="w-4 h-4 text-neon-cyan" /> Your Applications</div>
+                <div className="font-display font-bold text-white flex items-center gap-2"><FileText className="w-4 h-4 text-neon-cyan" />{de(" Your Applications")}</div>
                 {clearable > 0 && (
                     <button onClick={onClearAll} disabled={busy === "clear-all"}
                         className="text-[11px] font-mono text-muted-foreground hover:text-neon-cyan hover:bg-neon-cyan/10 border border-white/10 hover:border-neon-cyan/40 transition-colors px-2 py-1 rounded-sm disabled:opacity-40 flex items-center gap-1"
                         data-testid="clear-all-applications">
-                        <Trash2 className="w-3 h-3" /> Clear all ({clearable})
+                        <Trash2 className="w-3 h-3" />{de(" Clear all (")}{de(clearable)})
                     </button>
                 )}
             </div>
@@ -39,27 +40,27 @@ function ApplicationsPanel({ apps, onAccept, onRemove, onClearAll, busy }) {
                     <div key={a.id} className="flex items-center justify-between gap-3 p-2.5 border border-white/10 rounded-sm" data-testid={`application-${a.id}`}>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                                <span className="font-display font-bold text-white text-sm">{a.title}</span>
-                                <Pill tone={APP_TONE[a.status]}>{a.status}</Pill>
+                                <span className="font-display font-bold text-white text-sm">{de(a.title)}</span>
+                                <Pill tone={APP_TONE[a.status]}>{de(a.status)}</Pill>
                             </div>
-                            {a.status === "pending" && <div className="text-[11px] text-muted-foreground flex items-center gap-1"><Hourglass className="w-3 h-3" /> Decision in ~{fmtDuration(a.resolves_in || 0)}</div>}
+                            {a.status === "pending" && <div className="text-[11px] text-muted-foreground flex items-center gap-1"><Hourglass className="w-3 h-3" />{de(" Decision in ~")}{de(fmtDuration(a.resolves_in || 0))}</div>}
                             {a.status === "accepted" && (
                                 <div className="text-[11px] text-neon-green" data-testid={`application-outcome-${a.id}`}>
-                                    {a.outcome_message || `Offer: ¤ ${a.wage_offer}/h — accept to start!`}
+                                    {de(a.outcome_message || `Offer: ¤ ${a.wage_offer}/h — accept to start!`)}
                                 </div>
                             )}
                             {a.status === "rejected" && (
                                 <div className="text-[11px] text-neon-red" data-testid={`application-outcome-${a.id}`}>
-                                    {a.outcome_message || "Your application was not successful this time."}
+                                    {de(a.outcome_message || "Your application was not successful this time.")}
                                 </div>
                             )}
                         </div>
                         <div className="flex gap-2 shrink-0 items-center">
-                            {a.status === "accepted" && <KButton variant="green" loading={busy === a.id} onClick={() => onAccept(a)} data-testid={`accept-offer-${a.id}`}>Accept</KButton>}
+                            {a.status === "accepted" && <KButton variant="green" loading={busy === a.id} onClick={() => onAccept(a)} data-testid={`accept-offer-${a.id}`}>{de("Accept")}</KButton>}
                             <button onClick={() => onRemove(a)} disabled={busy === a.id + "d"}
                                 className="text-muted-foreground hover:text-neon-cyan hover:bg-neon-cyan/10 border border-white/10 hover:border-neon-cyan/40 transition-colors p-1.5 rounded-sm disabled:opacity-40"
-                                title={active ? "Withdraw application" : "Dismiss application"}
-                                aria-label={active ? "Withdraw application" : "Dismiss application"}
+                                title={de(active ? "Withdraw application" : "Dismiss application")}
+                                aria-label={de(active ? "Withdraw application" : "Dismiss application")}
                                 data-testid={`dismiss-application-${a.id}`}>
                                 <X className="w-4 h-4" />
                             </button>
@@ -77,79 +78,73 @@ function JobCard({ j, isCurrent, pending, busy, onApply, onGoto }) {
         <Panel className={cn("p-5", isCurrent && "border-neon-green/40")} data-testid={`job-card-${j.id}`}>
             <div className="flex items-start justify-between gap-3 mb-2">
                 <div>
-                    <h3 className="font-display font-bold text-white text-lg leading-tight">{j.title}</h3>
+                    <h3 className="font-display font-bold text-white text-lg leading-tight">{de(j.title)}</h3>
                     <div className="flex items-center gap-2 mt-1">
-                        <Pill tone="cyan">Tier {j.tier}</Pill>
-                        <Pill>{worldLabel(j.category)}</Pill>
+                        <Pill tone="cyan">{de("Tier ")}{de(j.tier)}</Pill>
+                        <Pill>{de(worldLabel(j.category))}</Pill>
                     </div>
                 </div>
                 <div className="text-right">
-                    <div className="font-mono text-neon-green text-lg tnum">¤ {j.hourly_wage}/h</div>
-                    {isCurrent && <Pill tone="green" className="mt-1">Current</Pill>}
+                    <div className="font-mono text-neon-green text-lg tnum">¤ {de(j.hourly_wage)}{de("/h")}</div>
+                    {isCurrent && <Pill tone="green" className="mt-1">{de("Current")}</Pill>}
                 </div>
             </div>
 
             <p className="text-[11px] text-muted-foreground mb-3">{j.description}</p>
 
             <div className="flex flex-wrap gap-3 text-[11px] font-mono text-muted-foreground mb-3">
-                <span className="flex items-center gap-1"><Flame className="w-3 h-3 text-neon-yellow" /> Fatigue {j.fatigue_per_hour}/h</span>
-                <span className="flex items-center gap-1 text-neon-red"><Flame className="w-3 h-3" /> Stress {j.stress_per_hour}/h</span>
-                <span className="flex items-center gap-1"><Brain className="w-3 h-3 text-neon-cyan" /> {Object.keys(j.skill_xp || {}).map((s) => SKILL_LABELS[s] || s).join(", ")}</span>
+                <span className="flex items-center gap-1"><Flame className="w-3 h-3 text-neon-yellow" />{de(" Fatigue ")}{de(j.fatigue_per_hour)}{de("/h")}</span>
+                <span className="flex items-center gap-1 text-neon-red"><Flame className="w-3 h-3" />{de(" Stress ")}{de(j.stress_per_hour)}{de("/h")}</span>
+                <span className="flex items-center gap-1"><Brain className="w-3 h-3 text-neon-cyan" /> {de(Object.keys(j.skill_xp || {}).map((s) => SKILL_LABELS[s] || s).join(", "))}</span>
             </div>
 
             <div className="mb-3" data-testid={`working-hours-${j.id}`}>
                 <div className="flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground mb-1">
-                    <Clock className="w-3 h-3 text-neon-cyan" /> Working Hours
-                </div>
+                    <Clock className="w-3 h-3 text-neon-cyan" />{de(" Working Hours")}</div>
                 <div className="flex flex-wrap gap-1.5">
                     {(j.shift_options || []).filter((s) => typeof s === "object" && s !== null).map((s) => (
                         <Pill key={s.id} tone={(s.injury_risk || 0) >= 0.1 ? "red" : "cyan"}>
-                            {s.name}: {fmtWindow(s.start_window)} · {s.duration_hours}h
-                        </Pill>
+                            {s.name}: {de(fmtWindow(s.start_window))} · {de(s.duration_hours)}{de("h")}</Pill>
                     ))}
                     {(j.shift_options || []).filter((s) => typeof s !== "object").map((s) => (
-                        <Pill key={s}>{s}h shift</Pill>
+                        <Pill key={s}>{de(s)}{de("h shift")}</Pill>
                     ))}
                     {(!j.shift_options || j.shift_options.length === 0) && (
-                        <span className="text-[11px] text-muted-foreground/60 font-mono">Flexible hours</span>
+                        <span className="text-[11px] text-muted-foreground/60 font-mono">{de("Flexible hours")}</span>
                     )}
                 </div>
             </div>
 
             {j.requirements && Object.keys(j.requirements).length > 0 && (
                 <div className="flex flex-wrap items-center gap-1.5 text-[11px] mb-3" data-testid={`requirements-${j.id}`}>
-                    <span className="text-muted-foreground font-mono">Requires:</span>
+                    <span className="text-muted-foreground font-mono">{de("Requires:")}</span>
                     {Object.entries(j.requirements.skills || {}).map(([s, lvl]) => (
-                        <Pill key={s} tone="cyan">{(SKILL_LABELS[s] || s)} {lvl}</Pill>
+                        <Pill key={s} tone="cyan">{(de(SKILL_LABELS[s] || s))} {de(lvl)}</Pill>
                     ))}
                     {(j.requirements.education || []).map((e) => (
-                        <Pill key={e} tone="purple">{worldLabel(e)}</Pill>
+                        <Pill key={e} tone="purple">{de(worldLabel(e))}</Pill>
                     ))}
-                    {j.requirements.min_reputation && <Pill>Reputation {j.requirements.min_reputation}+</Pill>}
-                    {j.requirements.min_legal_reputation && <Pill tone="yellow">Legal Standing {j.requirements.min_legal_reputation}+</Pill>}
-                    {j.requirements.min_social_status && <Pill tone="yellow">Social {j.requirements.min_social_status}+</Pill>}
-                    {j.requirements.max_suspicion != null && <Pill tone="red">Suspicion ≤ {j.requirements.max_suspicion}</Pill>}
-                    {j.requirements.vehicle && <Pill>Mount or Cart</Pill>}
+                    {j.requirements.min_reputation && <Pill>{de("Reputation ")}{de(j.requirements.min_reputation)}+</Pill>}
+                    {j.requirements.min_legal_reputation && <Pill tone="yellow">{de("Legal Standing ")}{de(j.requirements.min_legal_reputation)}+</Pill>}
+                    {j.requirements.min_social_status && <Pill tone="yellow">{de("Social ")}{de(j.requirements.min_social_status)}+</Pill>}
+                    {j.requirements.max_suspicion != null && <Pill tone="red">{de("Suspicion ≤ ")}{de(j.requirements.max_suspicion)}</Pill>}
+                    {j.requirements.vehicle && <Pill>{de("Mount or Cart")}</Pill>}
                 </div>
             )}
 
-            {!j.qualified ? (
+            {de(!j.qualified ? (
                 <div className="flex items-center gap-1 text-[11px] text-neon-yellow font-mono">
-                    <Lock className="w-3 h-3" /> {j.reason}
+                    <Lock className="w-3 h-3" /> {de(j.reason)}
                 </div>
             ) : isCurrent ? (
                 <KButton variant="green" className="w-full" onClick={onGoto} data-testid={`goto-current-${j.id}`}>
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Go to Work
-                </KButton>
+                    <CheckCircle2 className="w-3.5 h-3.5" />{de(" Go to Work")}</KButton>
             ) : pending ? (
                 <KButton variant="ghost" className="w-full" disabled data-testid={`pending-job-${j.id}`}>
-                    <Clock className="w-3.5 h-3.5" /> Application Pending
-                </KButton>
+                    <Clock className="w-3.5 h-3.5" />{de(" Application Pending")}</KButton>
             ) : (
-                <KButton className="w-full" loading={busy === j.id} onClick={() => onApply(j)} data-testid={`apply-job-${j.id}`}>
-                    Apply
-                </KButton>
-            )}
+                <KButton className="w-full" loading={busy === j.id} onClick={() => onApply(j)} data-testid={`apply-job-${j.id}`}>{de("Apply")}</KButton>
+            ))}
         </Panel>
     );
 }
@@ -184,9 +179,9 @@ export default function JobCenter() {
         setBusyId(j.id);
         try {
             const { data } = await api.post(`/jobs/${j.id}/apply`, { message: null });
-            toast.success(`Application submitted — decision in ~${data.resolves_in_minutes} min.`);
+            toast.success(de(`Application submitted — decision in ~${data.resolves_in_minutes} min.`));
             await loadApps();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setBusyId(null);
     };
 
@@ -194,10 +189,10 @@ export default function JobCenter() {
         setBusyId(a.id);
         try {
             await api.post(`/jobs/applications/${a.id}/accept`);
-            toast.success(`You're now a ${a.title}!`);
+            toast.success(de(`You're now a ${a.title}!`));
             await Promise.all([loadApps(), refresh()]);
             navigate("/current-job");
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setBusyId(null);
     };
 
@@ -207,13 +202,13 @@ export default function JobCenter() {
         try {
             if (active) {
                 await api.post(`/jobs/applications/${a.id}/withdraw`);
-                toast.success("Application withdrawn");
+                toast.success(de("Application withdrawn"));
             } else {
                 await api.post(`/jobs/applications/${a.id}/dismiss`);
-                toast.success("Application dismissed");
+                toast.success(de("Application dismissed"));
             }
             await loadApps();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setBusyId(null);
     };
 
@@ -221,9 +216,9 @@ export default function JobCenter() {
         setBusyId("clear-all");
         try {
             const { data } = await api.post("/jobs/applications/dismiss-all");
-            toast.success(`Cleared ${data.removed} application${data.removed === 1 ? "" : "s"}`);
+            toast.success(de(`Cleared ${data.removed} application${data.removed === 1 ? "" : "s"}`));
             await loadApps();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setBusyId(null);
     };
 
@@ -237,15 +232,14 @@ export default function JobCenter() {
         return (
             <div className="space-y-6">
                 <button onClick={() => { setEntered(null); loadSectors(); }} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-white" data-testid="back-to-sectors">
-                    <ArrowLeft className="w-4 h-4" /> Back to Sectors
-                </button>
-                <SectionTitle icon={Icon} kicker={s.desc} title={s.name}
-                    sub="Submit an application — employers decide in real time based on your skills, education, reputation and record. Accept the offer to start working shifts." />
+                    <ArrowLeft className="w-4 h-4" />{de(" Back to Sectors")}</button>
+                <SectionTitle icon={Icon} kicker={s.desc} title={de(s.name)}
+                    sub={de("Submit an application — employers decide in real time based on your skills, education, reputation and record. Accept the offer to start working shifts.")} />
 
                 <ApplicationsPanel apps={apps} onAccept={acceptOffer} onRemove={removeApp} onClearAll={clearAll} busy={busyId} />
 
-                {loadingJobs ? <Spinner /> : entered.jobs.length === 0 ? (
-                    <Panel className="p-6 text-center text-sm text-muted-foreground">No open listings in this sector right now.</Panel>
+                {de(loadingJobs ? <Spinner /> : entered.jobs.length === 0 ? (
+                    <Panel className="p-6 text-center text-sm text-muted-foreground">{de("No open listings in this sector right now.")}</Panel>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3" data-testid="sector-jobs">
                         {entered.jobs.map((j) => (
@@ -253,7 +247,7 @@ export default function JobCenter() {
                                 busy={busyId} onApply={apply} onGoto={() => navigate("/current-job")} />
                         ))}
                     </div>
-                )}
+                ))}
             </div>
         );
     }
@@ -261,8 +255,8 @@ export default function JobCenter() {
     // ---- Sector browser ----
     return (
         <div className="space-y-6">
-            <SectionTitle icon={Briefcase} kicker="Earn a living" title="Guild Noticeboard"
-                sub="Kaeldor's employment agencies, organised by sector. Pick a sector to see its open listings, then apply — employers decide in real time." />
+            <SectionTitle icon={Briefcase} kicker={de("Earn a living")} title={de("Guild Noticeboard")}
+                sub={de("Kaeldor's employment agencies, organised by sector. Pick a sector to see its open listings, then apply — employers decide in real time.")} />
 
             <ApplicationsPanel apps={apps} onAccept={acceptOffer} onRemove={removeApp} onClearAll={clearAll} busy={busyId} />
 
@@ -278,12 +272,11 @@ export default function JobCenter() {
                                 <span className="font-display font-bold text-white">{s.name}</span>
                                 <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">{s.desc}</p>
                                 <span className="text-[10px] font-mono text-muted-foreground/70 uppercase tracking-wider">
-                                    {s.job_count} listing{s.job_count === 1 ? "" : "s"}
-                                    {s.open_count > 0 && <span className="text-neon-green"> · {s.open_count} you qualify for</span>}
+                                    {de(s.job_count)} {s.job_count === 1 ? "Angebot" : "Angebote"}
+                                    {s.open_count > 0 && <span className="text-neon-green"> · {de(s.open_count)}{de(" you qualify for")}</span>}
                                 </span>
                             </div>
-                            <KButton variant="primary" onClick={(e) => { e.stopPropagation(); enter(s); }} data-testid={`open-listings-${s.id}`}>
-                                Open Listings <ChevronRight className="w-3.5 h-3.5" />
+                            <KButton variant="primary" onClick={(e) => { e.stopPropagation(); enter(s); }} data-testid={`open-listings-${s.id}`}>{de("Open Listings ")}<ChevronRight className="w-3.5 h-3.5" />
                             </KButton>
                         </Panel>
                     );

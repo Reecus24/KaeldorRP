@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { api, errMessage } from "@/lib/api";
 import { SectionTitle, Spinner, Panel, Pill, Money } from "@/components/game/primitives";
@@ -143,8 +144,8 @@ function SummaryCard({ label, value, icon: Icon }) {
                 <Icon className="w-4 h-4 text-neon-cyan" />
             </div>
             <div className="min-w-0">
-                <div className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider leading-tight">{label}</div>
-                <div className="font-display font-bold text-white tnum text-lg leading-tight">{value}</div>
+                <div className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider leading-tight">{de(label)}</div>
+                <div className="font-display font-bold text-white tnum text-lg leading-tight">{de(value)}</div>
             </div>
         </Panel>
     );
@@ -164,7 +165,7 @@ function SortableMainTab({ g, active, customizing, onSelect }) {
                         <GripVertical className="w-3.5 h-3.5" />
                     </span>
                 )}
-                <Icon className="w-3.5 h-3.5" />{g.label}
+                <Icon className="w-3.5 h-3.5" />{de(g.label)}
             </button>
         </div>
     );
@@ -232,8 +233,8 @@ export default function Admin() {
 
     return (
         <div className="space-y-5">
-            <SectionTitle icon={Settings} kicker="Game Master" title="Admin Village"
-                sub="Balance every part of Kaeldor. Tabs are grouped by domain — drag to reorder in Customize mode." />
+            <SectionTitle icon={Settings} kicker={de("Game Master")} title={de("Admin Village")}
+                sub={de("Balance every part of Kaeldor. Tabs are grouped by domain — drag to reorder in Customize mode.")} />
 
             {/* Main groups (draggable) */}
             <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -248,12 +249,11 @@ export default function Admin() {
                 </DndContext>
                 <div className="flex gap-2 shrink-0">
                     <KButton variant={customizing ? "green" : "ghost"} onClick={() => setCustomizing((c) => !c)} data-testid="admin-customize-toggle">
-                        <Settings2 className="w-3.5 h-3.5" /> {customizing ? "Done" : "Customize"}
+                        <Settings2 className="w-3.5 h-3.5" /> {de(customizing ? "Done" : "Customize")}
                     </KButton>
                     {customizing && (
                         <KButton variant="ghost" onClick={resetLayout} data-testid="admin-layout-reset">
-                            <RotateCcw className="w-3.5 h-3.5" /> Reset
-                        </KButton>
+                            <RotateCcw className="w-3.5 h-3.5" />{de(" Reset")}</KButton>
                     )}
                 </div>
             </div>
@@ -261,7 +261,7 @@ export default function Admin() {
             {/* Customize panel: reorder hint + show/hide toggles */}
             {customizing && (
                 <Panel className="p-4 border-neon-cyan/30 space-y-2" data-testid="admin-customize-panel">
-                    <p className="text-[11px] text-muted-foreground font-mono">Drag the <GripVertical className="w-3 h-3 inline" /> handle on a main tab to reorder. Toggle a section below to show/hide it. Your layout is saved to your account.</p>
+                    <p className="text-[11px] text-muted-foreground font-mono">{de("Drag the ")}<GripVertical className="w-3 h-3 inline" />{de(" handle on a main tab to reorder. Toggle a section below to show/hide it. Your layout is saved to your account.")}</p>
                     <div className="flex flex-wrap gap-2">
                         {orderedGroups.map((g) => {
                             const isHidden = hidden.includes(g.key);
@@ -270,7 +270,7 @@ export default function Admin() {
                                     className={cn("inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono rounded-sm border transition-colors",
                                         g.key === "overview" ? "border-white/10 text-muted-foreground/40 cursor-not-allowed" :
                                         isHidden ? "border-white/12 text-muted-foreground hover:text-white" : "border-neon-cyan/40 text-neon-cyan")}>
-                                    {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}{g.label}
+                                    {de(isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />)}{de(g.label)}
                                 </button>
                             );
                         })}
@@ -288,12 +288,12 @@ export default function Admin() {
             {/* Sub-tabs for the active group */}
             <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4" data-testid="admin-subtabs">
                 {activeG.children.map((c) => (
-                    <TabBtn key={c.key} active={activeLeaf === c.key} onClick={() => setActiveLeaf(c.key)}>{c.label}</TabBtn>
+                    <TabBtn key={c.key} active={activeLeaf === c.key} onClick={() => setActiveLeaf(c.key)}>{de(c.label)}</TabBtn>
                 ))}
             </div>
 
             {/* Active panel */}
-            <div>{renderAdminLeaf(activeLeaf, { focusPlayer, onFocusHandled: () => setFocusPlayer(null), onFeedPlayerClick })}</div>
+            <div>{de(renderAdminLeaf(activeLeaf, { focusPlayer, onFocusHandled: () => setFocusPlayer(null), onFeedPlayerClick }))}</div>
         </div>
     );
 }
@@ -302,7 +302,7 @@ function TabBtn({ active, onClick, children, icon: Icon }) {
         <button onClick={onClick} data-testid={`admin-tab-${String(children).toLowerCase()}`}
             className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase tracking-wider rounded-sm border transition-colors",
                 active ? "border-neon-cyan text-neon-cyan bg-neon-cyan/10" : "border-white/12 text-muted-foreground hover:text-white hover:border-white/25")}>
-            {Icon && <Icon className="w-3.5 h-3.5" />}{children}
+            {Icon && <Icon className="w-3.5 h-3.5" />}{de(children)}
         </button>
     );
 }

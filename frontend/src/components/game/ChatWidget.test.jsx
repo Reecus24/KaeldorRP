@@ -13,12 +13,14 @@ test("compact chat has an accessible unread label and can expand and minimize", 
     try {
         await act(async () => { root.render(<ChatWidget />); });
         const trigger = container.querySelector('[data-testid="chat-widget-open"]');
-        expect(trigger.getAttribute("aria-label")).toContain("1 unread messages");
+        expect(trigger.getAttribute("aria-label")).toContain("1 ungelesene Nachrichten");
         expect(trigger.className).toContain("w-12");
         expect(trigger.querySelector('[data-testid="chat-unread-badge"]')).not.toBeNull();
         await act(async () => { trigger.click(); });
-        expect(container.querySelector('[aria-label="World chat"]')).not.toBeNull();
-        const close = container.querySelector('[aria-label="Minimize world chat"]');
+        expect(container.querySelector('[aria-label="Weltchat"]')).not.toBeNull();
+        expect(container.querySelector('[data-testid="chat-messages"]').textContent).toContain("Hello");
+        expect(container.querySelector('[data-testid="chat-messages"]').textContent).not.toContain("Hallo");
+        const close = container.querySelector('[aria-label="Weltchat minimieren"]');
         await act(async () => { close.click(); });
         expect(container.querySelector('[data-testid="chat-widget-open"]')).not.toBeNull();
         expect(container.querySelector('[data-testid="chat-unread-badge"]')).toBeNull();

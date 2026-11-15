@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import "@/App.css";
 import "@/realm.css";
 import World from "@/pages/World";
@@ -63,9 +64,9 @@ function ProtectedGame() {
     if (hasCharacter === null && stateError) return (
         <div className="min-h-screen bg-[#101A16] flex items-center justify-center p-6">
             <div role="alert" className="kael-panel p-8 max-w-md text-center">
-                <h1 className="font-display text-xl text-white mb-3">Connection interrupted</h1>
-                <p className="text-muted-foreground mb-5">{stateError}</p>
-                <button onClick={refresh} className="px-5 py-3 bg-neon-cyan text-black font-bold rounded-sm">Try again</button>
+                <h1 className="font-display text-xl text-white mb-3">{de("Connection interrupted")}</h1>
+                <p className="text-muted-foreground mb-5">{de(stateError)}</p>
+                <button onClick={refresh} className="px-5 py-3 bg-neon-cyan text-black font-bold rounded-sm">{de("Try again")}</button>
             </div>
         </div>
     );

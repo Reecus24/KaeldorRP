@@ -1033,6 +1033,7 @@ CONTENT_MAP.update(COMBAT_CONTENT)
 
 
 async def seed_content(db):
+    from localization import german_content, migrate_german
     established = await db.config.find_one({"id": "global"}) is not None
     new_collections = {"journey_goals", "story_arcs", "city_events", "realm_ranks", "factions", "expeditions"} | set(WORLD_CONTENT) | set(COMBAT_CONTENT)
     for ctype, (coll, data) in CONTENT_MAP.items():
@@ -1042,7 +1043,7 @@ async def seed_content(db):
             if await db[coll].count_documents({}) == 0 and (not established or ctype in new_collections):
                 from copy import deepcopy
                 for doc in data:
-                    await db[coll].update_one({"id": doc["id"]}, {"$setOnInsert": deepcopy(doc)}, upsert=True)
+                    await db[coll].update_one({"id": doc["id"]}, {"$setOnInsert": german_content(doc)}, upsert=True)
             await db.content_seeds.update_one({"_id": ctype}, {"$set": {"seeded": True}}, upsert=True)
         continue
     from realm_migration import migrate_realm
@@ -1051,7 +1052,7 @@ async def seed_content(db):
     if not await db.content_seeds.find_one({"_id": "realm_equipment_v1"}):
         from copy import deepcopy
         for item in COMBAT_ITEMS:
-            await db.items.update_one({"id": item["id"]}, {"$setOnInsert": deepcopy(item)}, upsert=True)
+            await db.items.update_one({"id": item["id"]}, {"$setOnInsert": german_content(item)}, upsert=True)
         await db.content_seeds.update_one({"_id": "realm_equipment_v1"}, {"$set": {"seeded": True}}, upsert=True)
     cfg = await db.config.find_one({"id": "global"})
     from game_models import DEFAULT_CONFIG
@@ -1070,3 +1071,4 @@ async def seed_content(db):
             patch["world_start_game"] = cfg.get("world_start_game") or DEFAULT_CONFIG["world_start_game"]
         if patch:
             await db.config.update_one({"id": "global"}, {"$set": patch})
+    await migrate_german(db, CONTENT_MAP)

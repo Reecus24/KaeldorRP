@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { worldLabel } from "@/lib/helpers";
 import { KButton } from "@/components/game/controls";
 import { Panel, Pill, RiskBadge, Money } from "@/components/game/primitives";
@@ -16,8 +17,8 @@ function effectChips(effects) {
                 key={k}
                 className={cn("font-mono text-[10px] px-1.5 py-0.5 rounded-sm border", good ? "text-neon-green border-neon-green/30" : "text-neon-red border-neon-red/30")}
             >
-                {v > 0 ? "+" : ""}
-                {Math.round(v)} {worldLabel(k)}
+                {de(v > 0 ? "+" : "")}
+                {de(Math.round(v))} {de(worldLabel(k))}
             </span>
         );
     });
@@ -26,8 +27,7 @@ function effectChips(effects) {
 function skillChips(skillXp) {
     return Object.entries(skillXp || {}).filter(([, v]) => v).slice(0, 4).map(([k, v]) => (
         <span key={`sk-${k}`} className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border text-neon-cyan border-neon-cyan/30">
-            +{Math.round(v)} {SKILL_LABELS[k] || worldLabel(k)} XP
-        </span>
+            +{de(Math.round(v))} {de(SKILL_LABELS[k] || worldLabel(k))}{de(" XP")}</span>
     ));
 }
 
@@ -49,28 +49,28 @@ export default function ActionCard({ action, onStart, blocked, loading, ctaLabel
                 <h3 className="font-display font-bold text-white text-sm leading-relaxed">{action.name}</h3>
                 {action.risk_level && <RiskBadge level={action.risk_level} />}
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-3 flex-1">{action.result_text || action.desc}</p>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-3 flex-1">{de(action.result_text || action.desc)}</p>
 
             <div className="flex flex-wrap gap-1 mb-3" data-testid={`action-gains-${action.id}`}>
-                {effectChips(action.effects)}
-                {skillChips(action.skill_xp)}
+                {de(effectChips(action.effects))}
+                {de(skillChips(action.skill_xp))}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-mono mb-2">
-                <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {realDurationLabel(action.duration_minutes, ts)} real</span>
-                {action.money_cost > 0 && <span className="flex items-center gap-1 text-neon-red"><Coins className="w-3 h-3" /> ¤ {action.money_cost}</span>}
-                {action.money_reward > 0 && <span className="flex items-center gap-1 text-neon-green"><Coins className="w-3 h-3" /> +¤ {action.money_reward}</span>}
+                <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {de(realDurationLabel(action.duration_minutes, ts))}{de(" real")}</span>
+                {action.money_cost > 0 && <span className="flex items-center gap-1 text-neon-red"><Coins className="w-3 h-3" /> ¤ {de(action.money_cost)}</span>}
+                {action.money_reward > 0 && <span className="flex items-center gap-1 text-neon-green"><Coins className="w-3 h-3" /> +¤ {de(action.money_reward)}</span>}
             </div>
-            {ts !== 1 && <div className="text-xs text-muted-foreground mb-3">{gameDuration(action.duration_minutes)} at ×{ts} speed</div>}
+            {ts !== 1 && <div className="text-xs text-muted-foreground mb-3">{de(gameDuration(action.duration_minutes))}{de(" at ×")}{de(ts)}{de(" speed")}</div>}
 
             {reason && (
                 <div className="flex items-start gap-1.5 text-xs text-neon-yellow mb-3" data-testid={`action-reason-${action.id}`}>
-                    <Lock className="w-3 h-3 shrink-0 mt-0.5" /> {reason}
+                    <Lock className="w-3 h-3 shrink-0 mt-0.5" /> {de(reason)}
                 </div>
             )}
 
             <KButton onClick={() => onStart(action)} disabled={disabled} loading={loading} variant={variant} className="w-full" data-testid={`start-action-${action.id}`}>
-                {blocked ? "Unavailable" : cannotAfford ? "Not enough funds" : ctaLabel}
+                {de(blocked ? "Unavailable" : cannotAfford ? "Not enough funds" : ctaLabel)}
             </KButton>
         </Panel>
     );

@@ -171,7 +171,8 @@ def requirements_reason(p, req, professions, seen=None):
     w = p.get("world", {})
     for skill, level in req.get("skills", {}).items():
         if p.get("skills", {}).get(skill, {}).get("level", 1) < level:
-            return f"Requires {skill.replace('_', ' ')} level {level}."
+            from localization import de
+            return f"Requires {de(skill.replace('_', ' '))} level {level}."
     for key, count in req.get("training", {}).items():
         current = w.get("training", {}).get(key, 0)
         if current < count:
@@ -328,12 +329,12 @@ def scripted_reply(p, npc, text, offers):
     w = p["world"]
     memory = w["memories"].get(npc["id"], {})
     finished = [q["definition"]["name"] for q in w["quests"].values() if q["definition"]["npc_id"] == npc["id"] and q["status"] == "claimed"]
-    intro = f"Good to see you again, {p['name']}. " if memory.get("visits") else npc["greeting"] + " "
+    intro = f"Schön, dich wiederzusehen, {p['name']}. " if memory.get("visits") else npc["greeting"] + " "
     if finished:
-        intro += "I remember your help with " + ", ".join(finished) + ". "
+        intro += "Ich erinnere mich an deine Hilfe bei diesen Aufgaben: " + ", ".join(finished) + ". "
     lower = text.lower()
     if any(word in lower for word in ("remember", "erinner", "gesagt", "last time")) and memory.get("turns"):
-        return intro + "When we last spoke, you told me: “" + memory["turns"][-1]["player"] + "”"
+        return intro + "Als wir zuletzt gesprochen haben, hast du mir erzählt: „" + memory["turns"][-1]["player"] + "“"
     if offers:
-        return intro + "There is work to be done: " + offers[0]["name"] + ". " + offers[0].get("description", "")
-    return intro + npc["goal"] + " The local noticeboard shows the work and training available here."
+        return intro + "Es gibt etwas zu tun: " + offers[0]["name"] + ". " + offers[0].get("description", "")
+    return intro + npc["goal"] + " Am Anschlagbrett findest du Arbeit und Ausbildungen, die hier angeboten werden."

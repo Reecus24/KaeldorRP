@@ -139,11 +139,11 @@ def test_theme_migration_preserves_owner_edits_and_deletions():
         await db.items.insert_one(deepcopy(LEGACY_DEFAULTS["items"][0]))
         await seed_content(db)
         job = await db.jobs.find_one({"id": "cleaner"})
-        assert job["title"] == "Farmhand" and job["hourly_wage"] == 0
+        assert job["title"] == "Landarbeiter" and job["hourly_wage"] == 0
         assert job["shift_options"] == [] and job["description"] == "Owner's custom field work"
         assert await db.jobs.count_documents({}) == 1
         assert await db.housing.count_documents({}) == 0
-        assert (await db.items.find_one({"id": "energy_drink"}))["name"] == "Emberroot Tonic"
+        assert (await db.items.find_one({"id": "energy_drink"}))["name"] == "Glutwurzeltonikum"
         await db.factions.delete_many({})
         await db.items.delete_one({"id": "rustic_spear"})
         await seed_content(db)
@@ -158,7 +158,7 @@ def test_new_realm_has_one_peasant_origin_and_all_equipment_in_shop():
         db = AsyncMongoMockClient().fresh
         await seed_content(db)
         origins = await db.character_backgrounds.find({"active": True}).to_list(100)
-        assert len(origins) == 1 and origins[0]["label"] == "Unemployed Peasant"
+        assert len(origins) == 1 and origins[0]["label"] == "Arbeitsloser Bauer"
         p = new_player("u", "P", origins[0]["id"], origins[0])
         assert p["job"] is None and p["cash"] == 80 and p["bank"] == 0
         assert all(s["level"] == 1 for s in p["skills"].values())

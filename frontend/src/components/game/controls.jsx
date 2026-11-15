@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Loader2 } from "lucide-react";
 
@@ -24,7 +25,7 @@ export function KButton({ children, variant = "primary", className, loading, dis
             {...props}
         >
             {loading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            {children}
+            {de(children)}
         </button>
     );
 }
@@ -32,7 +33,7 @@ export function KButton({ children, variant = "primary", className, loading, dis
 export function KInput({ className, label, testid, ...props }) {
     return (
         <label className="block">
-            {label && <span className="block text-xs tracking-wide text-muted-foreground mb-1.5 font-medium">{label}</span>}
+            {label && <span className="block text-xs tracking-wide text-muted-foreground mb-1.5 font-medium">{de(label)}</span>}
             <input
                 data-testid={testid}
                 className={cn(

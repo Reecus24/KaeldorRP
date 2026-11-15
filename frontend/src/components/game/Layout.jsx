@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { useState } from "react";
 import { Compass as CompassWorld } from "lucide-react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
@@ -61,14 +62,14 @@ function NavItems({ onNavigate, isAdmin }) {
         if (item.section) groups.push({ name: item.section, items: [] });
         else groups[groups.length - 1].items.push(item);
     });
-    const matches = (label) => label.toLowerCase().includes(query.trim().toLowerCase());
+    const matches = (label) => de(label).toLocaleLowerCase("de-DE").includes(query.trim().toLocaleLowerCase("de-DE"));
     const visibleGroups = groups.map((group) => ({ ...group, items: group.items.filter((item) => matches(item.label) || matches(group.name)) }))
         .filter((group) => group.items.length);
     return (
-        <nav className="px-3 py-4 space-y-1" aria-label="Game navigation">
+        <nav className="px-3 py-4 space-y-1" aria-label={de("Game navigation")}>
             <label className="flex items-center gap-2 px-3 py-2.5 border border-white/15 rounded-sm mb-4 bg-black/30">
                 <Search className="w-4 h-4 text-muted-foreground shrink-0" />
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a place…" aria-label="Search navigation"
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={de("Find a place…")} aria-label={de("Search navigation")}
                     className="min-w-0 w-full bg-transparent text-sm text-white outline-none placeholder:text-muted-foreground/70" />
             </label>
             {visibleGroups.map((group) => {
@@ -78,9 +79,9 @@ function NavItems({ onNavigate, isAdmin }) {
                 <div key={group.name}>
                     <button type="button" onClick={() => setCollapsed((old) => ({ ...old, [group.name]: !!expanded }))}
                         aria-expanded={!!expanded} className="w-full flex items-center justify-between px-3 py-3 text-xs font-mono uppercase tracking-widest text-muted-foreground hover:text-white">
-                        {group.name}<ChevronDown className={cn("w-3.5 h-3.5 transition-transform", !expanded && "-rotate-90")} />
+                        {de(group.name)}<ChevronDown className={cn("w-3.5 h-3.5 transition-transform", !expanded && "-rotate-90")} />
                     </button>
-                    {expanded && group.items.map((item) => (
+                    {de(expanded && group.items.map((item) => (
                     <NavLink
                         key={item.to}
                         to={item.to}
@@ -98,20 +99,18 @@ function NavItems({ onNavigate, isAdmin }) {
                     >
                         <item.icon className="w-4 h-4 shrink-0" strokeWidth={1.7} />
                         {item.to === "/messages" && msgUnread > 0 && (
-                            <span data-testid="nav-messages-badge" className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-[10px] font-bold text-white flex items-center justify-center shadow-[0_0_8px_rgba(239,68,68,0.7)] shrink-0">{msgUnread > 9 ? "9+" : msgUnread}</span>
+                            <span data-testid="nav-messages-badge" className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#EF4444] text-[10px] font-bold text-white flex items-center justify-center shadow-[0_0_8px_rgba(239,68,68,0.7)] shrink-0">{de(msgUnread > 9 ? "9+" : msgUnread)}</span>
                         )}
-                        <span className="flex-1">{item.label}</span>
+                        <span className="flex-1">{de(item.label)}</span>
                     </NavLink>
-                    ))}
+                    )))}
                 </div>
                 );
             })}
-            {!visibleGroups.length && !(isAdmin && matches("Owner Sandbox Admin")) && <p className="text-sm text-muted-foreground px-3 py-4">No places match your search.</p>}
+            {!visibleGroups.length && !(isAdmin && matches("Owner Sandbox Admin")) && <p className="text-sm text-muted-foreground px-3 py-4">{de("No places match your search.")}</p>}
             {isAdmin && (!query.trim() || matches("Owner Sandbox Admin")) && (
                 <>
-                    <div className="px-3 pt-5 pb-2 font-mono text-xs uppercase tracking-widest text-neon-purple">
-                        Owner Tools
-                    </div>
+                    <div className="px-3 pt-5 pb-2 font-mono text-xs uppercase tracking-widest text-neon-purple">{de("Owner Tools")}</div>
                     <NavLink
                         to="/admin"
                         onClick={onNavigate}
@@ -125,9 +124,7 @@ function NavItems({ onNavigate, isAdmin }) {
                             )
                         }
                     >
-                        <Settings className="w-4 h-4 shrink-0" strokeWidth={1.7} />
-                        Owner Sandbox
-                    </NavLink>
+                        <Settings className="w-4 h-4 shrink-0" strokeWidth={1.7} />{de("Owner Sandbox")}</NavLink>
                 </>
             )}
         </nav>
@@ -150,11 +147,11 @@ function NotificationBell() {
     return (
         <div className="relative">
             <button onClick={() => setOpen((o) => !o)} data-testid="notifications-button"
-                className="relative text-muted-foreground hover:text-neon-cyan transition-colors" title="Notifications">
+                className="relative text-muted-foreground hover:text-neon-cyan transition-colors" title={de("Notifications")}>
                 <Bell className="w-4 h-4" />
                 {unreadCount > 0 && (
                     <span data-testid="notif-unread-count" className="absolute -top-1.5 -right-1.5 min-w-[15px] h-[15px] px-0.5 rounded-full bg-[#EF4444] text-[9px] font-bold text-white flex items-center justify-center ring-2 ring-[#142019]">
-                        {unreadCount > 9 ? "9+" : unreadCount}
+                        {de(unreadCount > 9 ? "9+" : unreadCount)}
                     </span>
                 )}
             </button>
@@ -163,24 +160,24 @@ function NotificationBell() {
                     <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
                     <div className="absolute right-0 mt-2 w-80 max-h-[70vh] overflow-y-auto z-50 bg-[#1B2520] border border-white/12 rounded-sm shadow-2xl" data-testid="notifications-dropdown">
                         <div className="flex items-center justify-between px-3 py-2 border-b border-white/8 sticky top-0 bg-[#1B2520]">
-                            <span className="font-display font-bold text-white text-sm">Notifications</span>
+                            <span className="font-display font-bold text-white text-sm">{de("Notifications")}</span>
                             {unreadCount > 0 && (
-                                <button onClick={() => markNotificationsRead()} className="text-[11px] text-neon-cyan hover:underline" data-testid="notif-mark-all-read">Mark all read</button>
+                                <button onClick={() => markNotificationsRead()} className="text-[11px] text-neon-cyan hover:underline" data-testid="notif-mark-all-read">{de("Mark all read")}</button>
                             )}
                         </div>
-                        {items.length === 0 ? (
-                            <div className="px-3 py-8 text-center text-muted-foreground text-xs font-mono">No notifications yet.</div>
+                        {de(items.length === 0 ? (
+                            <div className="px-3 py-8 text-center text-muted-foreground text-xs font-mono">{de("No notifications yet.")}</div>
                         ) : items.map((n) => (
                             <button key={n.id} onClick={() => onItem(n)} data-testid={`notif-item-${n.id}`}
                                 className={cn("w-full text-left px-3 py-2.5 border-b border-white/5 hover:bg-white/5 transition-colors", !n.read && "bg-neon-cyan/[0.04]")}>
                                 <div className="flex items-center gap-2">
                                     {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-neon-cyan shrink-0" />}
-                                    <span className={cn("font-display font-bold text-xs", sev[n.severity] || "text-white")}>{n.title}</span>
+                                    <span className={cn("font-display font-bold text-xs", sev[n.severity] || "text-white")}>{de(n.title)}</span>
                                 </div>
                                 {n.body && <div className="text-[11px] text-muted-foreground mt-0.5 pl-3.5">{n.body}</div>}
-                                <div className="text-[9px] text-muted-foreground/50 font-mono mt-0.5 pl-3.5">{new Date(n.ts).toLocaleString()}</div>
+                                <div className="text-[9px] text-muted-foreground/50 font-mono mt-0.5 pl-3.5">{de(new Date(n.ts).toLocaleString("de-DE"))}</div>
                             </button>
-                        ))}
+                        )))}
                     </div>
                 </>
             )}
@@ -195,9 +192,9 @@ function GameClock() {
     const c = fmtGameClock(gt, state);
     if (!gt) return null;
     return (
-        <div className="hidden sm:flex flex-col items-end leading-none font-mono" data-testid="game-clock" title={c.date}>
-            <span className="text-neon-cyan text-sm tnum tracking-wide">{c.time}</span>
-            <span className="text-[9px] text-muted-foreground uppercase tracking-wider">{c.day}</span>
+        <div className="hidden sm:flex flex-col items-end leading-none font-mono" data-testid="game-clock" title={de(c.date)}>
+            <span className="text-neon-cyan text-sm tnum tracking-wide">{de(c.time)}</span>
+            <span className="text-[9px] text-muted-foreground uppercase tracking-wider">{de(c.day)}</span>
         </div>
     );
 }
@@ -225,39 +222,38 @@ export default function Layout({ children }) {
             {/* TOP BAR */}
             <header className="sticky top-0 z-40 bg-[#142019]/90 backdrop-blur-md border-b border-white/8">
                 <div className="flex items-center gap-3 px-4 h-14">
-                    <button className="lg:hidden text-white p-2 -ml-2" aria-label="Open navigation" onClick={() => setMobileNav(true)} data-testid="mobile-menu-button">
+                    <button className="lg:hidden text-white p-2 -ml-2" aria-label={de("Open navigation")} onClick={() => setMobileNav(true)} data-testid="mobile-menu-button">
                         <Menu className="w-5 h-5" />
                     </button>
                     <div className="flex items-center gap-2 mr-2">
                         <Shield className="w-5 h-5 text-neon-cyan" />
-                        <div className="min-w-0"><span className="font-display font-extrabold tracking-tighter text-lg hidden sm:block">
-                            KAELDOR<span className="text-neon-cyan">.</span>
-                        </span>{state?.world_location?.current&&<NavLink to="/" aria-label="Your current location" className="block max-w-[110px] text-[10px] text-neon-cyan truncate" title={state.world_location.destination?`Travelling to ${state.world_location.destination.name}`:state.world_location.current.name}>{state.world_location.destination?`→ ${state.world_location.destination.name}`:state.world_location.current.name}</NavLink>}</div>
+                        <div className="min-w-0"><span className="font-display font-extrabold tracking-tighter text-lg hidden sm:block">{de("KAELDOR")}<span className="text-neon-cyan">.</span>
+                        </span>{state?.world_location?.current&&<NavLink to="/" aria-label={de("Your current location")} className="block max-w-[110px] text-[10px] text-neon-cyan truncate" title={de(state.world_location.destination?`Travelling to ${state.world_location.destination.name}`:state.world_location.current.name)}>{de(state.world_location.destination?`→ ${state.world_location.destination.name}`:state.world_location.current.name)}</NavLink>}</div>
                     </div>
 
                     {/* Money strip */}
                     {player && (
                         <div className="flex items-center gap-3 sm:gap-5 ml-auto">
                             <div className="hidden md:flex items-center gap-4 font-mono text-xs">
-                                <span className="text-muted-foreground">COIN <Money value={player.cash} testid="topbar-cash" /></span>
-                                <span className="text-muted-foreground">VAULT <Money value={player.bank} testid="topbar-bank" /></span>
-                                <span className="text-muted-foreground">DEBT <span className="text-neon-red tnum">¤ {Math.round(player.debt).toLocaleString()}</span></span>
-                                <span className="text-muted-foreground inline-flex items-center gap-1">NET <Money value={state?.net_worth} testid="topbar-networth" /><InfoTip text="NET = Coin + Vault - Debt + 50% Asset Resell Value." testid="networth-info" /></span>
+                                <span className="text-muted-foreground">{de("COIN ")}<Money value={player.cash} testid="topbar-cash" /></span>
+                                <span className="text-muted-foreground">{de("VAULT ")}<Money value={player.bank} testid="topbar-bank" /></span>
+                                <span className="text-muted-foreground">{de("DEBT ")}<span className="text-neon-red tnum">¤ {de(Math.round(player.debt).toLocaleString("de-DE"))}</span></span>
+                                <span className="text-muted-foreground inline-flex items-center gap-1">{de("NET ")}<Money value={state?.net_worth} testid="topbar-networth" /><InfoTip text="NET = Coin + Vault - Debt + 50% Asset Resell Value." testid="networth-info" /></span>
                             </div>
                             <Pill tone={mode.tone} className="hidden sm:inline-flex" >
-                                <Clock3 className="w-3 h-3 mr-1" /> {mode.label}
+                                <Clock3 className="w-3 h-3 mr-1" /> {de(mode.label)}
                             </Pill>
                             <GameClock />
                             <NotificationBell />
                             <Pill tone={status === "free" ? "green" : status === "jail" || status === "hospital" ? "red" : "cyan"}>
                                 <span className={cn("w-1.5 h-1.5 rounded-full mr-1", status === "free" ? "bg-neon-green" : "bg-neon-cyan animate-pulse-dot")} />
-                                {statusLabel(status)}
+                                {de(statusLabel(status))}
                             </Pill>
                             <button
                                 onClick={doLogout}
                                 data-testid="logout-button"
                                 className="text-muted-foreground hover:text-neon-red transition-colors"
-                                title="Logout"
+                                title={de("Logout")}
                             >
                                 <LogOut className="w-4 h-4" />
                             </button>
@@ -267,9 +263,9 @@ export default function Layout({ children }) {
                 {/* Mobile money strip */}
                 {player && (
                     <div className="md:hidden flex items-center gap-4 px-4 py-1.5 border-t border-white/5 font-mono text-[11px] overflow-x-auto">
-                        <span className="text-muted-foreground">COIN <Money value={player.cash} /></span>
-                        <span className="text-muted-foreground">VAULT <Money value={player.bank} /></span>
-                        <span className="text-muted-foreground">NET <Money value={state?.net_worth} /></span>
+                        <span className="text-muted-foreground">{de("COIN ")}<Money value={player.cash} /></span>
+                        <span className="text-muted-foreground">{de("VAULT ")}<Money value={player.bank} /></span>
+                        <span className="text-muted-foreground">{de("NET ")}<Money value={state?.net_worth} /></span>
                     </div>
                 )}
             </header>
@@ -286,8 +282,8 @@ export default function Layout({ children }) {
                         <div className="absolute inset-0 bg-black/70" onClick={() => setMobileNav(false)} />
                         <div className="absolute left-0 top-0 h-full w-72 bg-[#142019] border-r border-white/10 overflow-y-auto animate-fade">
                             <div className="flex items-center justify-between px-4 h-14 border-b border-white/8">
-                                <span className="font-display font-extrabold tracking-tighter">KAELDOR<span className="text-neon-cyan">.</span></span>
-                                <button aria-label="Close navigation" className="p-2" onClick={() => setMobileNav(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
+                                <span className="font-display font-extrabold tracking-tighter">{de("KAELDOR")}<span className="text-neon-cyan">.</span></span>
+                                <button aria-label={de("Close navigation")} className="p-2" onClick={() => setMobileNav(false)}><X className="w-5 h-5 text-muted-foreground" /></button>
                             </div>
                             <NavItems isAdmin={isAdmin} onNavigate={() => setMobileNav(false)} />
                         </div>
@@ -298,16 +294,16 @@ export default function Layout({ children }) {
                 <main className="flex-1 min-w-0 p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24 max-w-[1100px] mx-auto w-full">
                     {stateError && (
                         <div role="alert" className="mb-5 p-4 rounded-sm border border-neon-yellow/40 bg-neon-yellow/5 text-sm">
-                            <p className="text-neon-yellow">{stateError} Displayed values may be out of date.</p>
-                            <button type="button" onClick={refresh} className="text-white underline mt-2">Retry now</button>
+                            <p className="text-neon-yellow">{de(stateError)}{de(" Displayed values may be out of date.")}</p>
+                            <button type="button" onClick={refresh} className="text-white underline mt-2">{de("Retry now")}</button>
                         </div>
                     )}
                     {/* Needs strip */}
                     {player && focusedPage && <button type="button" className="sm:hidden w-full flex justify-between items-center gap-3 p-3 mb-4 border border-white/15 bg-[#19251e]/90 rounded-sm text-xs"
-                        aria-label={mobileNeeds ? "Hide needs" : "Show needs"} aria-expanded={mobileNeeds} onClick={() => setMobileNeeds(!mobileNeeds)}>
-                        <span className={player.health <= needWarningThreshold("health", state?.needs_rules) ? "text-neon-red" : "text-neon-green"}>Health {Math.round(player.health)}</span>
-                        <span className={player.hunger >= needWarningThreshold("hunger", state?.needs_rules) ? "text-neon-red" : "text-white"}>Hunger {Math.round(player.hunger)}</span>
-                        <span className="text-neon-cyan">Energy {Math.round(player.energy)}</span>
+                        aria-label={de(mobileNeeds ? "Hide needs" : "Show needs")} aria-expanded={mobileNeeds} onClick={() => setMobileNeeds(!mobileNeeds)}>
+                        <span className={player.health <= needWarningThreshold("health", state?.needs_rules) ? "text-neon-red" : "text-neon-green"}>{de("Health ")}{de(Math.round(player.health))}</span>
+                        <span className={player.hunger >= needWarningThreshold("hunger", state?.needs_rules) ? "text-neon-red" : "text-white"}>{de("Hunger ")}{de(Math.round(player.hunger))}</span>
+                        <span className="text-neon-cyan">{de("Energy ")}{de(Math.round(player.energy))}</span>
                         <ChevronDown className={cn("w-4 h-4", mobileNeeds && "rotate-180")} />
                     </button>}
                     {player && (
@@ -315,7 +311,7 @@ export default function Layout({ children }) {
                             {Object.entries(NEED_META).map(([key, meta]) => (
                                 <StatBar
                                     key={key}
-                                    label={meta.label}
+                                    label={de(meta.label)}
                                     value={player[key]}
                                     color={meta.color}
                                     invert={meta.invert}
@@ -333,8 +329,8 @@ export default function Layout({ children }) {
                         <ActivityPanel compact />
                     </div>
 
-                    {player?.combat_id && <div className="combat-active-banner"><span>A shared encounter is in progress.</span><NavLink to="/combat">Return to combat</NavLink></div>}
-                    <div className="animate-fade">{children}</div>
+                    {player?.combat_id && <div className="combat-active-banner"><span>{de("A shared encounter is in progress.")}</span><NavLink to="/combat">{de("Return to combat")}</NavLink></div>}
+                    <div className="animate-fade">{de(children)}</div>
                 </main>
 
                 {/* RIGHT RAIL */}

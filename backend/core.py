@@ -181,7 +181,8 @@ def meets_requirements(p, req):
             return False, f"Requires {req['min_age_days']} real days of life in the realm"
     for sk, lvl in (req.get("skills") or {}).items():
         if p["skills"].get(sk, {}).get("level", 1) < lvl:
-            return False, f"Requires {sk.replace('_', ' ')} level {lvl}"
+            from localization import de
+            return False, f"Requires {de(sk.replace('_', ' '))} level {lvl}"
     for edu in (req.get("education") or []):
         if edu not in p["education"]:
             return False, f"Requires course: {edu.replace('_', ' ')}"

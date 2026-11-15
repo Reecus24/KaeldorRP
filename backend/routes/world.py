@@ -2,6 +2,7 @@
 from core import *  # noqa: F401,F403
 from copy import deepcopy
 import world_engine as world
+from localization import german_content
 
 
 class TalkBody(BaseModel):
@@ -66,7 +67,7 @@ async def skill_definitions(user: dict = Depends(current_user)):
 
 @api.get("/admin/world/templates")
 async def world_templates(admin: dict = Depends(admin_user)):
-    return {kind: deepcopy(definitions[1][0]) for kind, definitions in world.WORLD_CONTENT.items()}
+    return {kind: german_content(definitions[1][0]) for kind, definitions in world.WORLD_CONTENT.items()}
 
 
 @api.get("/admin/players/{player_id}/world")
@@ -336,7 +337,7 @@ async def talk(npc_id: str, body: TalkBody, user: dict = Depends(current_user)):
         from world_life import day_state
         today, _ = await day_state(db, w["region"], cfg)
         if today and today["definition"]:
-            text += " Today, everyone is talking about this: " + today["definition"]["description"]
+            text += " Heute spricht das ganze Dorf darüber: " + today["definition"]["description"]
     world.remember(w, npc_id, body.message.strip(), text, cfg)
     w["last_dialogue_at"] = now_utc().isoformat()
     await save_player(p)

@@ -10,7 +10,7 @@
 
 ## Player experience and verification
 
-- Keep player-facing UI in English and preserve the KAELDOR identity. State, countdowns and action availability must agree with server rules. Explain blocked actions and distinguish real time from game time.
+- Keep player-facing UI, authored content and Owner controls in German, as requested by the Owner. Preserve the KAELDOR identity and stable internal IDs. Use the German display catalog for new text; never translate chat messages or custom RP prose. State, countdowns and action availability must agree with server rules. Explain blocked actions and distinguish real time from game time.
 - Test timing with a controlled clock: one offline interval and repeated polling must produce equivalent needs and activity outcomes. Cover configurable nondefault values and zero settings.
 - Run `tests/verify_economy.py` and `tests/verify_markets.py` after engine/economy changes. Use `PYTHONPATH=backend` outside `/app`.
 - Run deterministic tests against fakes or an isolated local database. Existing integration tests may contain old Emergent URLs; never run them against a live world by accident.

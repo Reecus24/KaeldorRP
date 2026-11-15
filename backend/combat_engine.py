@@ -217,7 +217,9 @@ def action_reason(b,actor,a,enemy,target):
         if a["target"]=="enemy" and not any("army_progress" in b["outcomes"][oid]["effects"] for oid in a["outcomes"]):
             return "No opponent remains. Support your party or work on the army objective."
     if actor["energy"]<a["energy_cost"]:return "Not enough energy."
-    if actor["skills"].get(a["skill"],{}).get("level",1)<a["min_skill"]:return f"Requires {a['skill']} level {a['min_skill']}."
+    if actor["skills"].get(a["skill"],{}).get("level",1)<a["min_skill"]:
+        from localization import de
+        return f"Requires {de(a['skill'].replace('_', ' '))} level {a['min_skill']}."
     if a["enemy_types"] and enemy["kind"] not in a["enemy_types"]:return "This approach does not work on this opponent."
     if a["target"]=="ally" and (not target or target["status"]!="active"):return "Choose a companion still in the fight."
     if not distribution(b,actor,a,enemy)["outcomes"]:return "This action's outcome picker is empty."

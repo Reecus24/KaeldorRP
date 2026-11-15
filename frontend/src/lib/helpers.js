@@ -1,10 +1,11 @@
 import realmLabels from "./realmLabels.json";
-export function worldLabel(value) { const key = String(value || ""); return realmLabels[key] || key.replace(/_/g, " "); }
+import { de } from "./i18n";
+export function worldLabel(value) { const key = String(value || ""); return de(realmLabels[key] || key.replace(/_/g, " ")); }
 
 export function money(n) {
     const v = Math.round(Number(n || 0));
     const neg = v < 0;
-    const s = Math.abs(v).toLocaleString("en-US");
+    const s = Math.abs(v).toLocaleString("de-DE");
     return `${neg ? "-" : ""}¤ ${s}`;
 }
 
@@ -12,7 +13,7 @@ export function money(n) {
 export function money2(n) {
     const v = Number(n || 0);
     const neg = v < 0;
-    const s = Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const s = Math.abs(v).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${neg ? "-" : ""}¤ ${s}`;
 }
 
@@ -25,35 +26,35 @@ export function fmtDuration(totalSeconds) {
     const m = Math.floor(s / 60);
     s -= m * 60;
     const pad = (x) => String(x).padStart(2, "0");
-    if (d > 0) return `${d}d ${pad(h)}h ${pad(m)}m`;
+    if (d > 0) return `${d} T ${pad(h)}h ${pad(m)}m`;
     if (h > 0) return `${h}h ${pad(m)}m ${pad(s)}s`;
     return `${m}m ${pad(s)}s`;
 }
 
 export function gameDuration(gameMinutes) {
     const m = gameMinutes;
-    if (m >= 1440) return `${(m / 1440).toFixed(m % 1440 ? 1 : 0)} game days`;
-    if (m >= 60) return `${(m / 60).toFixed(m % 60 ? 1 : 0)} game hours`;
-    return `${m} game min`;
+    if (m >= 1440) return `${de((m / 1440).toFixed(m % 1440 ? 1 : 0))} ${m === 1440 ? "Spieltag" : "Spieltage"}`;
+    if (m >= 60) return `${de((m / 60).toFixed(m % 60 ? 1 : 0))} ${m === 60 ? "Spielstunde" : "Spielstunden"}`;
+    return `${de(m)} Spielmin.`;
 }
 
 // Real-world wait time for an activity, given the current time_scale.
 // real_minutes = game_minutes / time_scale (time_scale = game min per real min).
 export function realDurationLabel(gameMinutes, timeScale = 1) {
     const realMin = gameMinutes / (timeScale || 1);
-    if (realMin >= 1440) return `${(realMin / 1440).toFixed(realMin % 1440 ? 1 : 0)}d`;
-    if (realMin >= 60) return `${(realMin / 60).toFixed(realMin % 60 ? 1 : 0)}h`;
+    if (realMin >= 1440) return `${de((realMin / 1440).toFixed(realMin % 1440 ? 1 : 0))} T`;
+    if (realMin >= 60) return `${de((realMin / 60).toFixed(realMin % 60 ? 1 : 0))}h`;
     if (realMin >= 1) return `${Math.round(realMin)} min`;
-    return `${Math.round(realMin * 60)} sec`;
+    return `${Math.round(realMin * 60)} Sek.`;
 }
 
 // Describe slower, real-time and faster world clocks without rounding away the scale.
 export function timeMode(timeScale = 1) {
     const scale = Number(timeScale);
-    if (!Number.isFinite(scale) || scale <= 0) return { realtime: false, label: "CLOCK UNAVAILABLE", tone: "default" };
-    if (scale === 1) return { realtime: true, label: "REAL-TIME", tone: "green" };
-    const display = scale.toLocaleString("en-US", { maximumSignificantDigits: 8 });
-    return { realtime: false, label: `${scale < 1 ? "SLOW" : "FAST"} ×${display}`, tone: scale < 1 ? "cyan" : "yellow" };
+    if (!Number.isFinite(scale) || scale <= 0) return { realtime: false, label: "UHR NICHT VERFÜGBAR", tone: "default" };
+    if (scale === 1) return { realtime: true, label: "ECHTZEIT", tone: "green" };
+    const display = scale.toLocaleString("de-DE", { maximumSignificantDigits: 8 });
+    return { realtime: false, label: `${scale < 1 ? "LANGSAM" : "SCHNELL"} ×${display}`, tone: scale < 1 ? "cyan" : "yellow" };
 }
 
 // risk level -> color classes
@@ -169,7 +170,7 @@ export function fmtGameClock(d, state) {
     const dayIndex = Math.floor((d.getTime() - baseDayUTC) / 86400000) + 1;
     const hh = String(d.getUTCHours()).padStart(2, "0");
     const mm = String(d.getUTCMinutes()).padStart(2, "0");
-    return { day: `Day ${dayIndex}`, time: `${hh}:${mm}`, date: `Day ${dayIndex} of the Ashen March` };
+    return { day: `Tag ${dayIndex}`, time: `${hh}:${mm}`, date: `Tag ${dayIndex} in der Aschenmark` };
 }
 
 // ---------- Scheduled working hours ----------

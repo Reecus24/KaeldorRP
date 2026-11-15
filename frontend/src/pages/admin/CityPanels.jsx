@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { api, errMessage } from "@/lib/api";
 import { SectionTitle, Spinner, Panel, Pill, Money } from "@/components/game/primitives";
@@ -29,12 +30,12 @@ function AttrRow({ label, attrs, options, onChange }) {
     };
     return (
         <div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{label}</div>
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{de(label)}</div>
             <div className="grid grid-cols-3 gap-2">
                 {options.map((attr) => (
                     <label key={attr} className="text-[10px] text-muted-foreground flex flex-col gap-1">
-                        {attr.replace("_", " ")}
-                        <KInput type="number" value={attrs[attr] ?? ""} placeholder="—"
+                        {de(attr.replace("_", " "))}
+                        <KInput type="number" value={attrs[attr] ?? ""} placeholder={de("—")}
                             onChange={(e) => set(attr, e.target.value)} testid={`${label.toLowerCase().includes("min") ? "min" : "max"}-${attr}`} />
                     </label>
                 ))}
@@ -55,44 +56,33 @@ function LocationEditor({ draft, setDraft, archetypes, tagOptions, attrOptions, 
     return (
         <Panel className="p-5 space-y-3 border-neon-cyan/30" data-testid="location-editor">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Name
-                    <KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="loc-name" /></label>
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Category
-                    <KInput value={draft.category} onChange={(e) => set("category", e.target.value)} testid="loc-category" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Name")}<KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="loc-name" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Category")}<KInput value={draft.category} onChange={(e) => set("category", e.target.value)} testid="loc-category" /></label>
             </div>
-            <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Description
-                <KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="loc-desc" /></label>
+            <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Description")}<KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="loc-desc" /></label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Cost ¤
-                    <KInput type="number" value={draft.money_cost} onChange={(e) => set("money_cost", Number(e.target.value))} testid="loc-cost" /></label>
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Duration (min)
-                    <KInput type="number" value={draft.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} testid="loc-duration" /></label>
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Cooldown (min)
-                    <KInput type="number" value={draft.cooldown_minutes} onChange={(e) => set("cooldown_minutes", Number(e.target.value))} testid="loc-cooldown" /></label>
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Order
-                    <KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="loc-order" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Cost ¤")}<KInput type="number" value={draft.money_cost} onChange={(e) => set("money_cost", Number(e.target.value))} testid="loc-cost" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Duration (min)")}<KInput type="number" value={draft.duration_minutes} onChange={(e) => set("duration_minutes", Number(e.target.value))} testid="loc-duration" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Cooldown (min)")}<KInput type="number" value={draft.cooldown_minutes} onChange={(e) => set("cooldown_minutes", Number(e.target.value))} testid="loc-cooldown" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Order")}<KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="loc-order" /></label>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Success base
-                    <KInput type="number" step="0.01" value={draft.success_base} onChange={(e) => set("success_base", Number(e.target.value))} testid="loc-success" /></label>
-                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Suspicion gain
-                    <KInput type="number" step="0.5" value={draft.suspicion_gain} onChange={(e) => set("suspicion_gain", Number(e.target.value))} testid="loc-suspicion" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Success base")}<KInput type="number" step="0.01" value={draft.success_base} onChange={(e) => set("success_base", Number(e.target.value))} testid="loc-success" /></label>
+                <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Suspicion gain")}<KInput type="number" step="0.5" value={draft.suspicion_gain} onChange={(e) => set("suspicion_gain", Number(e.target.value))} testid="loc-suspicion" /></label>
                 <label className="text-[11px] text-muted-foreground flex items-center gap-2 mt-4">
-                    <input type="checkbox" checked={!!draft.requires_job} onChange={(e) => set("requires_job", e.target.checked)} data-testid="loc-requires-job" /> Requires job</label>
+                    <input type="checkbox" checked={!!draft.requires_job} onChange={(e) => set("requires_job", e.target.checked)} data-testid="loc-requires-job" />{de(" Requires job")}</label>
                 <label className="text-[11px] text-muted-foreground flex items-center gap-2 mt-4">
-                    <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="loc-active" /> Active</label>
+                    <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="loc-active" />{de(" Active")}</label>
             </div>
 
             {/* NPC FILTERS */}
             <div className="border-t border-white/10 pt-3 space-y-3">
                 <label className="text-[11px] text-white flex items-center gap-2 font-medium">
-                    <input type="checkbox" checked={!!draft.include_filtered} onChange={(e) => set("include_filtered", e.target.checked)} data-testid="loc-include-filtered" />
-                    Auto-include NPCs matching filters (in addition to manual)
-                </label>
+                    <input type="checkbox" checked={!!draft.include_filtered} onChange={(e) => set("include_filtered", e.target.checked)} data-testid="loc-include-filtered" />{de("Auto-include NPCs matching filters (in addition to manual)")}</label>
                 {draft.include_filtered && (
                     <div className="space-y-3 pl-1">
                         <div>
-                            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">Category whitelist (empty = any)</div>
+                            <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">{de("Category whitelist (empty = any)")}</div>
                             <div className="flex flex-wrap gap-1.5">
                                 {tagOptions.map((t) => {
                                     const on = (draft.category_whitelist || []).includes(t);
@@ -100,38 +90,37 @@ function LocationEditor({ draft, setDraft, archetypes, tagOptions, attrOptions, 
                                         <button key={t} onClick={() => toggleTag(t)} data-testid={`tag-${t}`}
                                             className={cn("text-[10px] font-mono px-2 py-1 rounded-sm border transition-colors",
                                                 on ? "bg-neon-cyan/20 border-neon-cyan text-neon-cyan" : "border-white/15 text-muted-foreground hover:border-white/40")}>
-                                            {t}
+                                            {de(t)}
                                         </button>
                                     );
                                 })}
                             </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <AttrRow label="Min attribute" attrs={draft.min_attrs || {}} options={attrOptions} onChange={(v) => set("min_attrs", v)} />
-                            <AttrRow label="Max attribute" attrs={draft.max_attrs || {}} options={attrOptions} onChange={(v) => set("max_attrs", v)} />
+                            <AttrRow label={de("Min attribute")} attrs={draft.min_attrs || {}} options={attrOptions} onChange={(v) => set("min_attrs", v)} />
+                            <AttrRow label={de("Max attribute")} attrs={draft.max_attrs || {}} options={attrOptions} onChange={(v) => set("max_attrs", v)} />
                         </div>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-32">Filter weight
-                            <KInput type="number" step="0.1" value={draft.filter_weight} onChange={(e) => set("filter_weight", Number(e.target.value))} testid="loc-filter-weight" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-32">{de("Filter weight")}<KInput type="number" step="0.1" value={draft.filter_weight} onChange={(e) => set("filter_weight", Number(e.target.value))} testid="loc-filter-weight" /></label>
                     </div>
                 )}
             </div>
 
             <div className="border-t border-white/10 pt-3">
                 <div className="flex items-center justify-between mb-2">
-                    <span className="font-display font-bold text-white text-sm">Manually assigned NPCs (bypass filters)</span>
-                    <KButton variant="ghost" onClick={addNpc} data-testid="loc-add-npc"><Plus className="w-3.5 h-3.5" /> Add NPC</KButton>
+                    <span className="font-display font-bold text-white text-sm">{de("Manually assigned NPCs (bypass filters)")}</span>
+                    <KButton variant="ghost" onClick={addNpc} data-testid="loc-add-npc"><Plus className="w-3.5 h-3.5" />{de(" Add NPC")}</KButton>
                 </div>
-                {draft.npcs.length === 0 && <div className="text-[11px] text-muted-foreground">No manual NPCs. {draft.include_filtered ? "The pool comes from the filters above." : "Nobody can be met here — assign NPCs or enable filters."}</div>}
+                {draft.npcs.length === 0 && <div className="text-[11px] text-muted-foreground">{de("No manual NPCs. ")}{de(draft.include_filtered ? "The pool comes from the filters above." : "Nobody can be met here — assign NPCs or enable filters.")}</div>}
                 <div className="space-y-2">
                     {draft.npcs.map((n, i) => (
                         <div key={i} className="flex items-center gap-2" data-testid={`loc-npc-row-${i}`}>
                             <select value={n.archetype_id} onChange={(e) => setNpc(i, "archetype_id", e.target.value)} data-testid={`loc-npc-select-${i}`}
                                 className="flex-1 bg-black/40 border border-white/15 rounded-sm px-2 py-1.5 text-xs text-white">
-                                {archetypes.map((a) => <option key={a.id} value={a.id}>{a.label} [{(a.tags || []).join(",")}]</option>)}
+                                {archetypes.map((a) => <option key={a.id} value={a.id}>{de(a.label)} [{de((a.tags || []).join(","))}]</option>)}
                             </select>
                             <div className="w-24"><KInput type="number" step="0.1" value={n.weight} onChange={(e) => setNpc(i, "weight", Number(e.target.value))} testid={`loc-npc-weight-${i}`} /></div>
                             <span className="w-14 text-right font-mono text-[11px] text-neon-cyan" data-testid={`loc-npc-chance-${i}`}>
-                                {Math.round((Number(n.weight) > 0 ? Number(n.weight) : 0) / total * 100)}%
+                                {de(Math.round((Number(n.weight) > 0 ? Number(n.weight) : 0) / total * 100))}%
                             </span>
                             <button onClick={() => delNpc(i)} className="text-neon-red hover:text-neon-red/70" data-testid={`loc-npc-del-${i}`}><Trash2 className="w-4 h-4" /></button>
                         </div>
@@ -140,8 +129,8 @@ function LocationEditor({ draft, setDraft, archetypes, tagOptions, attrOptions, 
             </div>
 
             <div className="flex gap-2 pt-2">
-                <KButton variant="green" loading={saving} disabled={!draft.name} onClick={onSave} data-testid="loc-save">Save Location</KButton>
-                <KButton variant="ghost" onClick={onCancel} data-testid="loc-cancel">Cancel</KButton>
+                <KButton variant="green" loading={saving} disabled={!draft.name} onClick={onSave} data-testid="loc-save">{de("Save Location")}</KButton>
+                <KButton variant="ghost" onClick={onCancel} data-testid="loc-cancel">{de("Cancel")}</KButton>
             </div>
         </Panel>
     );
@@ -159,23 +148,23 @@ function LocationsPanel() {
             const { id, encounters, _id, ...body } = draft;
             if (id) await api.put(`/admin/locations/${id}`, body);
             else await api.post("/admin/locations", body);
-            toast.success("Location saved — live immediately");
+            toast.success(de("Location saved — live immediately"));
             setDraft(null); await load();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setSaving(false);
     };
     const del = async (l) => {
-        if (!window.confirm(`Delete "${l.name}"?`)) return;
-        try { await api.delete(`/admin/locations/${l.id}`); toast.success("Deleted"); await load(); }
-        catch (e) { toast.error(errMessage(e)); }
+        if (!window.confirm(de(`Delete "${l.name}"?`))) return;
+        try { await api.delete(`/admin/locations/${l.id}`); toast.success(de("Deleted")); await load(); }
+        catch (e) { toast.error(de(errMessage(e))); }
     };
 
     if (!data) return <Spinner />;
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">Meeting places players can visit. Assign NPCs and set their meeting chance (weights auto-normalize to %).</p>
-                {!draft && <KButton variant="green" onClick={() => setDraft(emptyLoc())} data-testid="loc-new"><Plus className="w-4 h-4" /> New Location</KButton>}
+                <p className="text-sm text-muted-foreground">{de("Meeting places players can visit. Assign NPCs and set their meeting chance (weights auto-normalize to %).")}</p>
+                {!draft && <KButton variant="green" onClick={() => setDraft(emptyLoc())} data-testid="loc-new"><Plus className="w-4 h-4" />{de(" New Location")}</KButton>}
             </div>
 
             {draft && <LocationEditor draft={draft} setDraft={setDraft} archetypes={data.archetypes} tagOptions={data.tag_options || []} attrOptions={data.attr_options || []} onSave={save} onCancel={() => setDraft(null)} saving={saving} />}
@@ -187,9 +176,9 @@ function LocationsPanel() {
                             <div className="flex items-start justify-between mb-1">
                                 <div>
                                     <span className="font-display font-bold text-white">{l.name}</span>
-                                    <span className="ml-2 text-[10px] uppercase text-muted-foreground font-mono">{l.category}</span>
-                                    {!l.active && <Pill tone="red" className="ml-2">Inactive</Pill>}
-                                    {l.requires_job && <Pill tone="yellow" className="ml-2">Needs job</Pill>}
+                                    <span className="ml-2 text-[10px] uppercase text-muted-foreground font-mono">{de(l.category)}</span>
+                                    {!l.active && <Pill tone="red" className="ml-2">{de("Inactive")}</Pill>}
+                                    {l.requires_job && <Pill tone="yellow" className="ml-2">{de("Needs job")}</Pill>}
                                 </div>
                                 <div className="flex gap-1">
                                     <button onClick={() => setDraft(JSON.parse(JSON.stringify(l)))} className="text-muted-foreground hover:text-white" data-testid={`loc-edit-${l.id}`}><Pencil className="w-4 h-4" /></button>
@@ -197,22 +186,21 @@ function LocationsPanel() {
                                 </div>
                             </div>
                             <p className="text-[11px] text-muted-foreground mb-2">{l.desc}</p>
-                            <div className="text-[10px] font-mono text-muted-foreground mb-2">¤ {l.money_cost} · {l.duration_minutes}min · CD {l.cooldown_minutes}min{l.suspicion_gain ? ` · +${l.suspicion_gain} suspicion` : ""}</div>
+                            <div className="text-[10px] font-mono text-muted-foreground mb-2">¤ {de(l.money_cost)} · {de(l.duration_minutes)}{de("min · CD ")}{de(l.cooldown_minutes)}{de("min")}{de(l.suspicion_gain ? ` · +${l.suspicion_gain} suspicion` : "")}</div>
                             {l.include_filtered && (
-                                <div className="text-[10px] font-mono text-neon-purple/90 mb-2" data-testid={`filter-info-${l.id}`}>
-                                    Filters: {(l.category_whitelist || []).length ? l.category_whitelist.join("/") : "any"}
-                                    {Object.keys(l.min_attrs || {}).length ? ` · min ${Object.entries(l.min_attrs).map(([k, v]) => `${k}≥${v}`).join(", ")}` : ""}
-                                    {Object.keys(l.max_attrs || {}).length ? ` · max ${Object.entries(l.max_attrs).map(([k, v]) => `${k}≤${v}`).join(", ")}` : ""}
+                                <div className="text-[10px] font-mono text-neon-purple/90 mb-2" data-testid={`filter-info-${l.id}`}>{de("Filters: ")}{de((l.category_whitelist || []).length ? l.category_whitelist.join("/") : "any")}
+                                    {de(Object.keys(l.min_attrs || {}).length ? ` · min ${Object.entries(l.min_attrs).map(([k, v]) => `${k}≥${v}`).join(", ")}` : "")}
+                                    {de(Object.keys(l.max_attrs || {}).length ? ` · max ${Object.entries(l.max_attrs).map(([k, v]) => `${k}≤${v}`).join(", ")}` : "")}
                                 </div>
                             )}
                             <div className="flex flex-wrap gap-1" data-testid={`admin-encounters-${l.id}`}>
                                 {l.encounters.map((e) => (
                                     <span key={e.archetype_id} className={cn("font-mono text-[10px] px-1.5 py-0.5 rounded-sm border",
                                         e.source === "filter" ? "border-neon-purple/30 text-neon-purple/90" : "border-neon-cyan/25 text-neon-cyan/90")}>
-                                        {e.label} <span className="text-white">{Math.round(e.chance * 100)}%</span>{e.source === "filter" ? "*" : ""}
+                                        {de(e.label)} <span className="text-white">{de(Math.round(e.chance * 100))}%</span>{de(e.source === "filter" ? "*" : "")}
                                     </span>
                                 ))}
-                                {l.encounters.length === 0 && <span className="text-[10px] text-neon-red font-mono">No NPCs assigned</span>}
+                                {l.encounters.length === 0 && <span className="text-[10px] text-neon-red font-mono">{de("No NPCs assigned")}</span>}
                             </div>
                         </Panel>
                     ))}
@@ -252,12 +240,12 @@ function CityShopsPanel() {
             };
             if (draft.id) await api.put(`/admin/city-shops/${draft.id}`, body);
             else await api.post("/admin/city-shops", body);
-            toast.success("Shop saved — live in the Shop tab immediately (stock restocks to new capacity)");
+            toast.success(de("Shop saved — live in the Shop tab immediately (stock restocks to new capacity)"));
             setDraft(null); await load();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setSaving(false);
     };
-    const del = async (s) => { if (!window.confirm(`Delete "${s.name}"?`)) return; try { await api.delete(`/admin/city-shops/${s.id}`); toast.success("Deleted"); await load(); } catch (e) { toast.error(errMessage(e)); } };
+    const del = async (s) => { if (!window.confirm(de(`Delete "${s.name}"?`))) return; try { await api.delete(`/admin/city-shops/${s.id}`); toast.success(de("Deleted")); await load(); } catch (e) { toast.error(de(errMessage(e))); } };
     const editShop = (s) => setDraft({ ...s, opening_hours: s.opening_hours || { open: "08:00", close: "20:00" }, items_config: s.items_config || {} });
 
     // Re-fetch after an item add/remove, preserving any unsaved capacity/discount edits in the draft.
@@ -269,13 +257,13 @@ function CityShopsPanel() {
     };
     const addItem = async (itemId) => {
         if (!itemId || !draft?.id) return;
-        try { await api.post(`/admin/city-shops/${draft.id}/items`, { item_id: itemId }); toast.success("Item added to shop"); await refreshDraft(draft.items_config); }
-        catch (e) { toast.error(errMessage(e)); }
+        try { await api.post(`/admin/city-shops/${draft.id}/items`, { item_id: itemId }); toast.success(de("Item added to shop")); await refreshDraft(draft.items_config); }
+        catch (e) { toast.error(de(errMessage(e))); }
     };
     const removeItem = async (itemId) => {
         if (!draft?.id) return;
-        try { await api.delete(`/admin/city-shops/${draft.id}/items/${itemId}`); toast.success("Item removed"); await refreshDraft(draft.items_config); }
-        catch (e) { toast.error(errMessage(e)); }
+        try { await api.delete(`/admin/city-shops/${draft.id}/items/${itemId}`); toast.success(de("Item removed")); await refreshDraft(draft.items_config); }
+        catch (e) { toast.error(de(errMessage(e))); }
     };
 
     if (!data) return <Spinner />;
@@ -286,70 +274,63 @@ function CityShopsPanel() {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">Realm shops the players browse. A shop's inventory is a list of assigned items — use <span className="text-white">Add item</span> to pull any item from the global list and the trash icon to remove one. Set the Opening Hours (players can only buy while OPEN) and per-item daily Commodity + a <span className="text-white">Price %</span> multiplier (100 = base price, 90 = 10% cheaper, 150 = 50% markup). Commodity restocks to capacity at game midnight. New shops start pre-filled with all items of their chosen Category.</p>
-                {!draft && <KButton variant="green" onClick={() => setDraft(emptyShop())} data-testid="shop-new"><Plus className="w-4 h-4" /> New Shop</KButton>}
+                <p className="text-sm text-muted-foreground">{de("Realm shops the players browse. A shop's inventory is a list of assigned items — use ")}<span className="text-white">{de("Add item")}</span>{de(" to pull any item from the global list and the trash icon to remove one. Set the Opening Hours (players can only buy while OPEN) and per-item daily Commodity + a ")}<span className="text-white">{de("Price %")}</span>{de(" multiplier (100 = base price, 90 = 10% cheaper, 150 = 50% markup). Commodity restocks to capacity at game midnight. New shops start pre-filled with all items of their chosen Category.")}</p>
+                {!draft && <KButton variant="green" onClick={() => setDraft(emptyShop())} data-testid="shop-new"><Plus className="w-4 h-4" />{de(" New Shop")}</KButton>}
             </div>
 
             {draft && (
                 <Panel className="p-5 space-y-3 border-neon-cyan/30" data-testid="cityshop-editor">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Shop name
-                            <KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="shop-name" /></label>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Item category
-                            <select value={draft.category} onChange={(e) => set("category", e.target.value)} data-testid="shop-category"
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Shop name")}<KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="shop-name" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Item category")}<select value={draft.category} onChange={(e) => set("category", e.target.value)} data-testid="shop-category"
                                 className="bg-black/40 border border-white/15 rounded-sm px-2 py-2 text-xs text-white">
-                                {data.category_options.map((c) => <option key={c} value={c}>{c}</option>)}
+                                {data.category_options.map((c) => <option key={c} value={c}>{de(c)}</option>)}
                             </select></label>
                     </div>
-                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Description
-                        <KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="shop-desc" /></label>
+                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Description")}<KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="shop-desc" /></label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Link workshop type (optional)
-                            <select value={draft.business_type_id || ""} onChange={(e) => set("business_type_id", e.target.value)} data-testid="shop-biztype"
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Link workshop type (optional)")}<select value={draft.business_type_id || ""} onChange={(e) => set("business_type_id", e.target.value)} data-testid="shop-biztype"
                                 className="bg-black/40 border border-white/15 rounded-sm px-2 py-2 text-xs text-white">
-                                <option value="">— none —</option>
+                                <option value="">{de("— none —")}</option>
                                 {data.business_types.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                             </select></label>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Link location (optional)
-                            <select value={draft.location_id || ""} onChange={(e) => set("location_id", e.target.value)} data-testid="shop-location"
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Link location (optional)")}<select value={draft.location_id || ""} onChange={(e) => set("location_id", e.target.value)} data-testid="shop-location"
                                 className="bg-black/40 border border-white/15 rounded-sm px-2 py-2 text-xs text-white">
-                                <option value="">— none —</option>
+                                <option value="">{de("— none —")}</option>
                                 {data.locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
                             </select></label>
                         <div className="flex items-center gap-4">
-                            <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">Order
-                                <KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="shop-order" /></label>
+                            <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">{de("Order")}<KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="shop-order" /></label>
                             <label className="text-[11px] text-muted-foreground flex items-center gap-2 mt-4">
-                                <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="shop-active" /> Active</label>
+                                <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="shop-active" />{de(" Active")}</label>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1"><Clock className="w-3 h-3 inline mr-1" />Opens
-                            <KInput type="time" value={draft.opening_hours?.open || "08:00"} onChange={(e) => setHours("open", e.target.value)} testid="shop-open-time" /></label>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Closes <span className="text-muted-foreground/50">(use 24:00 for round-the-clock)</span>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1"><Clock className="w-3 h-3 inline mr-1" />{de("Opens")}<KInput type="time" value={draft.opening_hours?.open || "08:00"} onChange={(e) => setHours("open", e.target.value)} testid="shop-open-time" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Closes ")}<span className="text-muted-foreground/50">{de("(use 24:00 for round-the-clock)")}</span>
                             <KInput type="time" value={(draft.opening_hours?.close === "24:00" ? "00:00" : draft.opening_hours?.close) || "20:00"} onChange={(e) => setHours("close", e.target.value)} testid="shop-close-time" /></label>
                     </div>
 
                     <div className="pt-2">
                         <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                            <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80">Shop Inventory ({assignedItems.length} items)</div>
-                            {draft.id ? (
+                            <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80">{de("Shop Inventory (")}{de(assignedItems.length)}{de(" items)")}</div>
+                            {de(draft.id ? (
                                 <div className="flex items-center gap-2" data-testid="shop-additem-wrap">
                                     <select defaultValue="" onChange={(e) => { addItem(e.target.value); e.target.value = ""; }} data-testid="shop-additem-select"
                                         className="bg-black/40 border border-white/15 rounded-sm px-2 py-1.5 text-xs text-white max-w-[220px]">
-                                        <option value="">+ Add item…</option>
-                                        {addableItems.map((it) => <option key={it.id} value={it.id}>{it.name} (¤ {it.price} · {it.store_type})</option>)}
+                                        <option value="">{de("+ Add item…")}</option>
+                                        {addableItems.map((it) => <option key={it.id} value={it.id}>{it.name} (¤ {de(it.price)} · {de(it.store_type)})</option>)}
                                     </select>
                                 </div>
-                            ) : <span className="text-[10px] text-muted-foreground">Save the shop first to add/remove individual items.</span>}
+                            ) : <span className="text-[10px] text-muted-foreground">{de("Save the shop first to add/remove individual items.")}</span>)}
                         </div>
-                        {assignedItems.length === 0 ? (
-                            <p className="text-[11px] text-muted-foreground">No items assigned yet{draft.id ? " — use “Add item” above." : `. New shops start with all “${draft.category}” items; you can customize after saving.`}</p>
+                        {de(assignedItems.length === 0 ? (
+                            <p className="text-[11px] text-muted-foreground">{de("No items assigned yet")}{de(draft.id ? " — use “Add item” above." : `. New shops start with all “${draft.category}” items; you can customize after saving.`)}</p>
                         ) : (
                             <div className="space-y-2" data-testid="shop-items-config">
                                 <div className="grid grid-cols-[1fr_auto_auto_auto] gap-3 text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 px-1">
-                                    <span>Item</span><span className="w-24 text-center">Daily stock</span><span className="w-24 text-center">Price %</span><span className="w-8" />
+                                    <span>{de("Item")}</span><span className="w-24 text-center">{de("Daily stock")}</span><span className="w-24 text-center">{de("Price %")}</span><span className="w-8" />
                                 </div>
                                 {assignedItems.map((it) => {
                                     const c = draft.items_config?.[it.id] || {};
@@ -359,23 +340,23 @@ function CityShopsPanel() {
                                         <div key={it.id} className="grid grid-cols-[1fr_auto_auto_auto] gap-3 items-center" data-testid={`shop-itemcfg-${it.id}`}>
                                             <div className="min-w-0">
                                                 <span className="text-xs text-white">{it.name}</span>
-                                                <span className="ml-2 text-[10px] font-mono text-muted-foreground">base ¤ {bp} → <span className={pct < 100 ? "text-neon-green" : pct > 100 ? "text-neon-yellow" : "text-muted-foreground"}>¤ {Math.max(1, Math.round(bp * pct / 100))}</span></span>
+                                                <span className="ml-2 text-[10px] font-mono text-muted-foreground">{de("base ¤ ")}{de(bp)} → <span className={pct < 100 ? "text-neon-green" : pct > 100 ? "text-neon-yellow" : "text-muted-foreground"}>¤ {de(Math.max(1, Math.round(bp * pct / 100)))}</span></span>
                                             </div>
                                             <KInput type="number" className="w-24" value={c.capacity ?? defCap} onChange={(e) => setItemCfg(it.id, "capacity", Math.max(0, Number(e.target.value)))} testid={`cfg-cap-${it.id}`} />
                                             <KInput type="number" className="w-24" value={pct} onChange={(e) => setItemCfg(it.id, "price_pct", Math.max(1, Math.min(1000, Number(e.target.value))))} testid={`cfg-price-${it.id}`} />
-                                            {draft.id ? (
-                                                <button onClick={() => removeItem(it.id)} className="text-neon-red hover:text-neon-red/70 justify-self-center" title="Remove item" data-testid={`shop-removeitem-${it.id}`}><Trash2 className="w-4 h-4" /></button>
-                                            ) : <span className="w-8" />}
+                                            {de(draft.id ? (
+                                                <button onClick={() => removeItem(it.id)} className="text-neon-red hover:text-neon-red/70 justify-self-center" title={de("Remove item")} data-testid={`shop-removeitem-${it.id}`}><Trash2 className="w-4 h-4" /></button>
+                                            ) : <span className="w-8" />)}
                                         </div>
                                     );
                                 })}
                             </div>
-                        )}
+                        ))}
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="shop-save">Save Shop</KButton>
-                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="shop-cancel">Cancel</KButton>
+                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="shop-save">{de("Save Shop")}</KButton>
+                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="shop-cancel">{de("Cancel")}</KButton>
                     </div>
                 </Panel>
             )}
@@ -387,9 +368,9 @@ function CityShopsPanel() {
                             <div className="flex items-start justify-between mb-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="font-display font-bold text-white">{s.name}</span>
-                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{s.category}</span>
-                                    <Pill tone={s.is_open_now ? "green" : "red"} className="!text-[9px]">{s.is_open_now ? "Open" : "Closed"}</Pill>
-                                    {!s.active && <Pill tone="red">Inactive</Pill>}
+                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{de(s.category)}</span>
+                                    <Pill tone={s.is_open_now ? "green" : "red"} className="!text-[9px]">{de(s.is_open_now ? "Open" : "Closed")}</Pill>
+                                    {!s.active && <Pill tone="red">{de("Inactive")}</Pill>}
                                 </div>
                                 <div className="flex gap-1">
                                     <button onClick={() => editShop(s)} className="text-muted-foreground hover:text-white" data-testid={`shop-edit-${s.id}`}><Pencil className="w-4 h-4" /></button>
@@ -398,10 +379,10 @@ function CityShopsPanel() {
                             </div>
                             <p className="text-[11px] text-muted-foreground mb-2">{s.desc}</p>
                             <div className="text-[10px] font-mono text-muted-foreground flex items-center gap-1.5 flex-wrap">
-                                <span><Clock className="w-2.5 h-2.5 inline mr-0.5" />{s.opening_hours?.open}–{s.opening_hours?.close}</span>
+                                <span><Clock className="w-2.5 h-2.5 inline mr-0.5" />{de(s.opening_hours?.open)}–{de(s.opening_hours?.close)}</span>
                                 <span>·</span>
-                                <span>{s.item_count} items</span>
-                                {s.business_type_name ? <><span>·</span><span>linked to {s.business_type_name}</span></> : null}
+                                <span>{de(s.item_count)}{de(" items")}</span>
+                                {de(s.business_type_name ? <><span>·</span><span>{de("linked to ")}{de(s.business_type_name)}</span></> : null)}
                             </div>
                         </Panel>
                     ))}
@@ -433,18 +414,18 @@ function JobSectorsPanel() {
             };
             if (draft.id) await api.put(`/admin/job-sectors/${draft.id}`, body);
             else await api.post("/admin/job-sectors", body);
-            toast.success("Sector saved — live in the Guild Noticeboard immediately");
+            toast.success(de("Sector saved — live in the Guild Noticeboard immediately"));
             setDraft(null); await load();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setSaving(false);
     };
-    const del = async (s) => { if (!window.confirm(`Delete "${s.name}"?`)) return; try { await api.delete(`/admin/job-sectors/${s.id}`); toast.success("Deleted"); await load(); } catch (e) { toast.error(errMessage(e)); } };
+    const del = async (s) => { if (!window.confirm(de(`Delete "${s.name}"?`))) return; try { await api.delete(`/admin/job-sectors/${s.id}`); toast.success(de("Deleted")); await load(); } catch (e) { toast.error(de(errMessage(e))); } };
     const editSector = (s) => setDraft({ ...s, job_ids: [...(s.job_ids || [])] });
     const toggleVisibility = async (j) => {
         try {
             await api.put(`/admin/jobs/${j.id}/visibility`, { visible: !(j.visible_in_listings !== false) });
             await load();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
     };
 
     if (!data) return <Spinner />;
@@ -455,32 +436,28 @@ function JobSectorsPanel() {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">Job sectors / agencies the players browse in the Guild Noticeboard. Create sectors, then assign jobs to them. A job assigned here shows only under its sector. Any job left unassigned appears under a "General Listings" fallback so nothing is unreachable.</p>
-                {!draft && <KButton variant="green" onClick={() => setDraft(emptySector())} data-testid="sector-new"><Plus className="w-4 h-4" /> New Sector</KButton>}
+                <p className="text-sm text-muted-foreground">{de("Job sectors / agencies the players browse in the Guild Noticeboard. Create sectors, then assign jobs to them. A job assigned here shows only under its sector. Any job left unassigned appears under a \"General Listings\" fallback so nothing is unreachable.")}</p>
+                {!draft && <KButton variant="green" onClick={() => setDraft(emptySector())} data-testid="sector-new"><Plus className="w-4 h-4" />{de(" New Sector")}</KButton>}
             </div>
 
             {draft && (
                 <Panel className="p-5 space-y-3 border-neon-cyan/30" data-testid="jobsector-editor">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Sector name
-                            <KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="sector-name" /></label>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Icon
-                            <select value={draft.icon} onChange={(e) => set("icon", e.target.value)} data-testid="sector-icon"
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Sector name")}<KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="sector-name" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Icon")}<select value={draft.icon} onChange={(e) => set("icon", e.target.value)} data-testid="sector-icon"
                                 className="bg-black/40 border border-white/15 rounded-sm px-2 py-2 text-xs text-white">
-                                {SECTOR_ICON_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                                {SECTOR_ICON_OPTIONS.map((c) => <option key={c} value={c}>{de(c)}</option>)}
                             </select></label>
                     </div>
-                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Description
-                        <KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="sector-desc" /></label>
+                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Description")}<KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="sector-desc" /></label>
                     <div className="flex items-center gap-4">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">Order
-                            <KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="sector-order" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">{de("Order")}<KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="sector-order" /></label>
                         <label className="text-[11px] text-muted-foreground flex items-center gap-2 mt-4">
-                            <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="sector-active" /> Active</label>
+                            <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="sector-active" />{de(" Active")}</label>
                     </div>
 
                     <div className="pt-2">
-                        <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80 mb-2">Assign Jobs ({(draft.job_ids || []).length} selected)</div>
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80 mb-2">{de("Assign Jobs (")}{de((draft.job_ids || []).length)}{de(" selected)")}</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-72 overflow-y-auto pr-1" data-testid="sector-jobs-picker">
                             {data.jobs.map((j) => {
                                 const checked = (draft.job_ids || []).includes(j.id);
@@ -490,9 +467,9 @@ function JobSectorsPanel() {
                                         checked ? "border-neon-cyan/50 bg-neon-cyan/5" : "border-white/10 hover:border-white/25")} data-testid={`sector-job-${j.id}`}>
                                         <input type="checkbox" checked={checked} onChange={() => toggleJob(j.id)} data-testid={`sector-job-cb-${j.id}`} />
                                         <div className="min-w-0 flex-1">
-                                            <span className="text-xs text-white">{j.title}</span>
-                                            <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">T{j.tier} · {j.category}</span>
-                                            {takenBy && !checked && <span className="block text-[9px] text-neon-yellow/80 font-mono">in {takenBy}</span>}
+                                            <span className="text-xs text-white">{de(j.title)}</span>
+                                            <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">{de("T")}{de(j.tier)} · {de(j.category)}</span>
+                                            {takenBy && !checked && <span className="block text-[9px] text-neon-yellow/80 font-mono">{de("in ")}{de(takenBy)}</span>}
                                         </div>
                                     </label>
                                 );
@@ -501,8 +478,8 @@ function JobSectorsPanel() {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="sector-save">Save Sector</KButton>
-                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="sector-cancel">Cancel</KButton>
+                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="sector-save">{de("Save Sector")}</KButton>
+                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="sector-cancel">{de("Cancel")}</KButton>
                     </div>
                 </Panel>
             )}
@@ -514,8 +491,8 @@ function JobSectorsPanel() {
                             <div className="flex items-start justify-between mb-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="font-display font-bold text-white">{s.name}</span>
-                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{s.icon}</span>
-                                    {!s.active && <Pill tone="red">Inactive</Pill>}
+                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{de(s.icon)}</span>
+                                    {!s.active && <Pill tone="red">{de("Inactive")}</Pill>}
                                 </div>
                                 <div className="flex gap-1">
                                     <button onClick={() => editSector(s)} className="text-muted-foreground hover:text-white" data-testid={`sector-edit-${s.id}`}><Pencil className="w-4 h-4" /></button>
@@ -523,7 +500,7 @@ function JobSectorsPanel() {
                                 </div>
                             </div>
                             <p className="text-[11px] text-muted-foreground mb-2">{s.desc}</p>
-                            <div className="text-[10px] font-mono text-muted-foreground">{s.job_count} job{s.job_count === 1 ? "" : "s"} assigned</div>
+                            <div className="text-[10px] font-mono text-muted-foreground">{de(s.job_count)}{de(" job")}{de(s.job_count === 1 ? "" : "s")}{de(" assigned")}</div>
                         </Panel>
                     ))}
                 </div>
@@ -531,22 +508,22 @@ function JobSectorsPanel() {
 
             {!draft && (
                 <Panel className="p-4" data-testid="job-visibility-panel">
-                    <div className="font-display font-bold text-white mb-1 flex items-center gap-2"><Eye className="w-4 h-4 text-neon-cyan" /> Guild Noticeboard Visibility</div>
-                    <p className="text-[11px] text-muted-foreground mb-3">Hide "rank-up only" jobs so players can't apply for them directly — they'll only be reachable by earning a promotion. Hidden jobs stay fully promotable.</p>
+                    <div className="font-display font-bold text-white mb-1 flex items-center gap-2"><Eye className="w-4 h-4 text-neon-cyan" />{de(" Guild Noticeboard Visibility")}</div>
+                    <p className="text-[11px] text-muted-foreground mb-3">{de("Hide \"rank-up only\" jobs so players can't apply for them directly — they'll only be reachable by earning a promotion. Hidden jobs stay fully promotable.")}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-80 overflow-y-auto pr-1">
                         {data.jobs.map((j) => {
                             const visible = j.visible_in_listings !== false;
                             return (
                                 <div key={j.id} className="flex items-center justify-between gap-2 p-2 border border-white/10 rounded-sm" data-testid={`job-visibility-${j.id}`}>
                                     <div className="min-w-0">
-                                        <span className="text-xs text-white">{j.title}</span>
-                                        <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">T{j.tier} · {j.category}</span>
+                                        <span className="text-xs text-white">{de(j.title)}</span>
+                                        <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">{de("T")}{de(j.tier)} · {de(j.category)}</span>
                                     </div>
                                     <button onClick={() => toggleVisibility(j)}
                                         className={cn("inline-flex items-center gap-1 text-[10px] font-mono px-2 py-1 rounded-sm border transition-colors",
                                             visible ? "border-neon-green/40 text-neon-green hover:bg-neon-green/10" : "border-neon-yellow/40 text-neon-yellow hover:bg-neon-yellow/10")}
-                                        title={visible ? "Visible — click to hide" : "Hidden — click to show"} data-testid={`job-visibility-toggle-${j.id}`}>
-                                        {visible ? <><Eye className="w-3 h-3" /> Visible</> : <><EyeOff className="w-3 h-3" /> Hidden</>}
+                                        title={de(visible ? "Visible — click to hide" : "Hidden — click to show")} data-testid={`job-visibility-toggle-${j.id}`}>
+                                        {de(visible ? <><Eye className="w-3 h-3" />{de(" Visible")}</> : <><EyeOff className="w-3 h-3" />{de(" Hidden")}</>)}
                                     </button>
                                 </div>
                             );
@@ -579,12 +556,12 @@ function VehicleCategoriesPanel() {
                 active: !!draft.active, order: Number(draft.order) || 50, vehicle_ids: draft.vehicle_ids || [] };
             if (draft.id) await api.put(`/admin/vehicle-categories/${draft.id}`, body);
             else await api.post("/admin/vehicle-categories", body);
-            toast.success("Category saved — live in the Stables & Carts immediately");
+            toast.success(de("Category saved — live in the Stables & Carts immediately"));
             setDraft(null); await load();
-        } catch (e) { toast.error(errMessage(e)); }
+        } catch (e) { toast.error(de(errMessage(e))); }
         setSaving(false);
     };
-    const del = async (c) => { if (!window.confirm(`Delete "${c.name}"? Its mounts and carts become uncategorized.`)) return; try { await api.delete(`/admin/vehicle-categories/${c.id}`); toast.success("Deleted"); await load(); } catch (e) { toast.error(errMessage(e)); } };
+    const del = async (c) => { if (!window.confirm(de(`Delete "${c.name}"? Its mounts and carts become uncategorized.`))) return; try { await api.delete(`/admin/vehicle-categories/${c.id}`); toast.success(de("Deleted")); await load(); } catch (e) { toast.error(de(errMessage(e))); } };
 
     if (!data) return <Spinner />;
     const otherAssigned = {};
@@ -594,32 +571,28 @@ function VehicleCategoriesPanel() {
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <p className="text-sm text-muted-foreground">Showroom categories players browse in the Stables & Carts. Create a category, then assign mount or cart models to it — each mount or cart belongs to one category. Any mount or cart left unassigned appears under an "Other Mounts & Carts" fallback so nothing is unreachable.</p>
-                {!draft && <KButton variant="green" onClick={() => setDraft(emptyCat())} data-testid="vcat-new"><Plus className="w-4 h-4" /> New Category</KButton>}
+                <p className="text-sm text-muted-foreground">{de("Showroom categories players browse in the Stables & Carts. Create a category, then assign mount or cart models to it — each mount or cart belongs to one category. Any mount or cart left unassigned appears under an \"Other Mounts & Carts\" fallback so nothing is unreachable.")}</p>
+                {!draft && <KButton variant="green" onClick={() => setDraft(emptyCat())} data-testid="vcat-new"><Plus className="w-4 h-4" />{de(" New Category")}</KButton>}
             </div>
 
             {draft && (
                 <Panel className="p-5 space-y-3 border-neon-cyan/30" data-testid="vcat-editor">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Category name
-                            <KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="vcat-name" /></label>
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Icon
-                            <select value={draft.icon} onChange={(e) => set("icon", e.target.value)} data-testid="vcat-icon"
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Category name")}<KInput value={draft.name} onChange={(e) => set("name", e.target.value)} testid="vcat-name" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Icon")}<select value={draft.icon} onChange={(e) => set("icon", e.target.value)} data-testid="vcat-icon"
                                 className="bg-black/40 border border-white/15 rounded-sm px-2 py-2 text-xs text-white">
-                                {VCAT_ICON_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+                                {VCAT_ICON_OPTIONS.map((c) => <option key={c} value={c}>{de(c)}</option>)}
                             </select></label>
                     </div>
-                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">Description
-                        <KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="vcat-desc" /></label>
+                    <label className="text-[11px] text-muted-foreground flex flex-col gap-1">{de("Description")}<KInput value={draft.desc} onChange={(e) => set("desc", e.target.value)} testid="vcat-desc" /></label>
                     <div className="flex items-center gap-4">
-                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">Order
-                            <KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="vcat-order" /></label>
+                        <label className="text-[11px] text-muted-foreground flex flex-col gap-1 w-20">{de("Order")}<KInput type="number" value={draft.order} onChange={(e) => set("order", Number(e.target.value))} testid="vcat-order" /></label>
                         <label className="text-[11px] text-muted-foreground flex items-center gap-2 mt-4">
-                            <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="vcat-active" /> Active</label>
+                            <input type="checkbox" checked={!!draft.active} onChange={(e) => set("active", e.target.checked)} data-testid="vcat-active" />{de(" Active")}</label>
                     </div>
 
                     <div className="pt-2">
-                        <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80 mb-2">Assign Mounts & Carts ({(draft.vehicle_ids || []).length} selected)</div>
+                        <div className="text-[11px] font-mono uppercase tracking-wider text-neon-cyan/80 mb-2">{de("Assign Mounts & Carts (")}{de((draft.vehicle_ids || []).length)}{de(" selected)")}</div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-72 overflow-y-auto pr-1" data-testid="vcat-vehicle-picker">
                             {data.vehicles.map((v) => {
                                 const checked = (draft.vehicle_ids || []).includes(v.id);
@@ -630,8 +603,8 @@ function VehicleCategoriesPanel() {
                                         <input type="checkbox" checked={checked} onChange={() => toggleVeh(v.id)} data-testid={`vcat-vehicle-cb-${v.id}`} />
                                         <div className="min-w-0 flex-1">
                                             <span className="text-xs text-white">{v.name}</span>
-                                            <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">{v.type} · ¤ {v.price?.toLocaleString()}</span>
-                                            {takenBy && !checked && <span className="block text-[9px] text-neon-yellow/80 font-mono">in {catName(takenBy)}</span>}
+                                            <span className="ml-1.5 text-[10px] font-mono text-muted-foreground">{de(v.type)} · ¤ {de(v.price?.toLocaleString("de-DE"))}</span>
+                                            {takenBy && !checked && <span className="block text-[9px] text-neon-yellow/80 font-mono">{de("in ")}{de(catName(takenBy))}</span>}
                                         </div>
                                     </label>
                                 );
@@ -640,8 +613,8 @@ function VehicleCategoriesPanel() {
                     </div>
 
                     <div className="flex gap-2 pt-2">
-                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="vcat-save">Save Category</KButton>
-                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="vcat-cancel">Cancel</KButton>
+                        <KButton variant="green" loading={saving} disabled={!draft.name} onClick={save} data-testid="vcat-save">{de("Save Category")}</KButton>
+                        <KButton variant="ghost" onClick={() => setDraft(null)} data-testid="vcat-cancel">{de("Cancel")}</KButton>
                     </div>
                 </Panel>
             )}
@@ -653,8 +626,8 @@ function VehicleCategoriesPanel() {
                             <div className="flex items-start justify-between mb-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                     <span className="font-display font-bold text-white">{c.name}</span>
-                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{c.icon}</span>
-                                    {!c.active && <Pill tone="red">Inactive</Pill>}
+                                    <span className="text-[10px] uppercase text-neon-cyan/80 font-mono">{de(c.icon)}</span>
+                                    {!c.active && <Pill tone="red">{de("Inactive")}</Pill>}
                                 </div>
                                 <div className="flex gap-1">
                                     <button onClick={() => editCat(c)} className="text-muted-foreground hover:text-white" data-testid={`vcat-edit-${c.id}`}><Pencil className="w-4 h-4" /></button>
@@ -662,7 +635,7 @@ function VehicleCategoriesPanel() {
                                 </div>
                             </div>
                             <p className="text-[11px] text-muted-foreground mb-2">{c.desc}</p>
-                            <div className="text-[10px] font-mono text-muted-foreground">{c.vehicle_count} model{c.vehicle_count === 1 ? "" : "s"} assigned</div>
+                            <div className="text-[10px] font-mono text-muted-foreground">{de(c.vehicle_count)}{de(" model")}{de(c.vehicle_count === 1 ? "" : "s")}{de(" assigned")}</div>
                         </Panel>
                     ))}
                 </div>

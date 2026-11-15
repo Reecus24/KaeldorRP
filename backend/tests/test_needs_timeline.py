@@ -237,7 +237,7 @@ def test_discharge_decays_only_time_after_hospital(timeline):
     # Six hours under care restore 60 HP. Only the following idle hour incurs
     # starvation/fatigue damage (1.4 + 0.6 HP), not the whole seven-hour gap.
     assert p["health"] == pytest.approx(58, abs=1e-6)
-    assert len([e for e in timeline.db.events.rows if "discharged" in e["message"]]) == 1
+    assert len([e for e in timeline.db.events.rows if "entlassen" in e["message"]]) == 1
 
 
 def test_hospital_offline_and_frequent_resolution_agree(timeline):

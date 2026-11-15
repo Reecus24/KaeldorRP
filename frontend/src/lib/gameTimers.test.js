@@ -45,9 +45,9 @@ test("world time advances from the server snapshot even if browser wall time is 
 
 test("slow and fractional world-clock speeds retain their actual scale", () => {
     expect(timeMode(1).realtime).toBe(true);
-    expect(timeMode(0.5)).toEqual({ realtime: false, label: "SLOW ×0.5", tone: "cyan" });
-    expect(timeMode(1.25).label).toBe("FAST ×1.25");
-    expect(timeMode(0.00001).label).toBe("SLOW ×0.00001");
+    expect(timeMode(0.5)).toEqual({ realtime: false, label: "LANGSAM ×0,5", tone: "cyan" });
+    expect(timeMode(1.25).label).toBe("SCHNELL ×1,25");
+    expect(timeMode(0.00001).label).toBe("LANGSAM ×0,00001");
 });
 
 test("all needs warning colors use configurable cutoffs, including zero", () => {

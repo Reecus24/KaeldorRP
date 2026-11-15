@@ -10,7 +10,7 @@ test("a completed daily choice stays recorded and a shared reward uses the event
         await act(async()=>root.render(<EncounterCard event={event} kind="day" mutate={mutate} skills={[]} scale={1}/>));
         expect(container.textContent).toContain("Rowan +1 · Ada +1");
         expect(container.textContent).toContain("The tables are ready.");
-        const button=[...container.querySelectorAll("button")].find(b=>b.textContent.includes("Claim your shared reward"));
+        const button=[...container.querySelectorAll("button")].find(b=>b.textContent.includes("Gemeinsame Belohnung abholen"));
         await act(async()=>button.click());
         expect(mutate).toHaveBeenCalledWith("/world/life/day/claim",{event_id:"shared-day"},expect.any(String));
         await act(async()=>root.render(<EncounterCard event={{...event,goal:{...event.goal,claimed:true,can_claim:false}}} kind="day" mutate={mutate} skills={[]} scale={1}/>));

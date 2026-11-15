@@ -21,17 +21,17 @@ test("story requirements expose progress and the place to make progress", () => 
 test("costs and changes to reputation are distinct from positive rewards", () => {
     const html = renderToStaticMarkup(<Rewards values={{ cash: 25, reputation: -2, skills: { management: 20 }, items: { sandwich: 1 } }} />);
     expect(html).toContain("¤ 25");
-    expect(html).toContain("-2 reputation");
-    expect(html).toContain("+20 management XP");
-    expect(html).toContain("1 × sandwich");
+    expect(html).toContain("-2 Ansehen");
+    expect(html).toContain("+20 Gildenführung EP");
+    expect(html).toContain("1 × Fladenbrot");
 });
 
 test("dashboard exposes the selected milestone and ongoing story", () => {
     useJourney.mockReturnValue({ data: { goals: [{ focused: true, name: "My workshop", milestones: [{ name: "Open doors" }] }], stories: [{ name: "A delivery", completed: false }], city_events: [] } });
     const html = renderToStaticMarkup(<JourneyTeaser />);
     expect(html).toContain("My workshop");
-    expect(html).toContain("Next milestone: Open doors");
-    expect(html).toContain("Continue: A delivery");
+    expect(html).toContain("Nächster Meilenstein: Open doors");
+    expect(html).toContain("Weiter: A delivery");
     expect(html).toContain('href="/journey"');
 });
 
@@ -42,16 +42,16 @@ test("unavailable choices explain why and cannot be selected", () => {
         ] }
     }] }, load: jest.fn() });
     const html = renderToStaticMarkup(<Journey />);
-    expect(html).toContain("Need $25 available.");
+    expect(html).toContain("Du brauchst $25.");
     expect(html).toContain('disabled=""');
-    expect(html).toContain("Accepted stories have no deadline.");
+    expect(html).toContain("Angenommene Geschichten haben keine Frist.");
 });
 
 test("business overview distinguishes payout from operating funds and forecasts", () => {
     const html = renderToStaticMarkup(<BusinessOperations business={{ id: "b" }} operations={{ safe_to_collect: 120, reserve: 80, daily_cost: 40, reserve_days: 2, stock_days: 0.5, max_reserve_days: 30, status: "Needs attention", alerts: [{ title: "Review supplies", detail: "Keep stock", tab: "overview" }] }} />);
-    expect(html).toContain("Available payout");
+    expect(html).toContain("Auszahlbarer Betrag");
     expect(html).toContain("¤ 120");
     expect(html).toContain("¤ 80");
-    expect(html).toContain("0.5 game days");
-    expect(html).toContain("not guaranteed earnings");
+    expect(html).toContain("0,5 Spieltage");
+    expect(html).toContain("garantiert keinen Gewinn");
 });

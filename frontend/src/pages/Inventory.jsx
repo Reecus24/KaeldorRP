@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { worldLabel } from "@/lib/helpers";
 import { useEffect, useState, useCallback } from "react";
 import { toast } from "sonner";
@@ -27,7 +28,7 @@ function EquipPills({ equip }) {
         <div className="flex flex-wrap gap-1">
             {entries.map(([k, v]) => (
                 <span key={k} className="font-mono text-[10px] px-1.5 py-0.5 rounded-sm border text-neon-cyan border-neon-cyan/30">
-                    {EQUIP_LABELS[k] ? EQUIP_LABELS[k](v) : `${k} ${v}`}
+                    {de(EQUIP_LABELS[k] ? EQUIP_LABELS[k](v) : `${k} ${v}`)}
                 </span>
             ))}
         </div>
@@ -39,7 +40,7 @@ function EffectPills({ effects }) {
         <div className="flex flex-wrap gap-1">
             {Object.entries(effects || {}).map(([k, v]) => (
                 <span key={k} className={cn("font-mono text-[10px] px-1.5 py-0.5 rounded-sm border", v > 0 ? "text-neon-green border-neon-green/30" : "text-neon-red border-neon-red/30")}>
-                    {v > 0 ? "+" : ""}{v} {worldLabel(k)}
+                    {de(v > 0 ? "+" : "")}{de(v)} {de(worldLabel(k))}
                 </span>
             ))}
         </div>
@@ -67,7 +68,7 @@ export default function Inventory() {
     const sellVehicle = async (v) => {
         setBusyId("veh" + v.instance_id);
         const r = await act(() => api.post(`/vehicles/${v.instance_id}/sell`), null);
-        if (r?.ok) toast.success(`Sold ${v.name} for ¤ ${(r.res.data.value ?? 0).toLocaleString()}`);
+        if (r?.ok) toast.success(de(`Sold ${v.name} for ¤ ${(r.res.data.value ?? 0).toLocaleString("de-DE")}`));
         await loadVehicles();
         setBusyId(null);
     };
@@ -76,14 +77,14 @@ export default function Inventory() {
 
     return (
         <div className="space-y-6">
-            <SectionTitle icon={Backpack} kicker="Your assets" title="Inventory"
-                sub="Everything you own in one place — consumables, equippable gear, and your mounts and carts. Buy more from the Shop and Stables & Carts." />
+            <SectionTitle icon={Backpack} kicker={de("Your assets")} title={de("Inventory")}
+                sub={de("Everything you own in one place — consumables, equippable gear, and your mounts and carts. Buy more from the Shop and Stables & Carts.")} />
 
             {/* EQUIPMENT */}
             <Panel className="p-5" data-testid="equipment-panel">
                 <div className="flex items-center gap-1.5 mb-3">
                     <Shield className="w-4 h-4 text-neon-purple" />
-                    <span className="font-display font-bold text-white">Equipment</span>
+                    <span className="font-display font-bold text-white">{de("Equipment")}</span>
                     <InfoTip text="Equip apparel, a device and gear into their slots. Equipped items give passive bonuses (work performance, social success, tips, stat floors, recovery) as long as they're worn." testid="equipment-info" />
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -92,26 +93,25 @@ export default function Inventory() {
                         return (
                             <div key={s.slot} className={cn("border rounded-sm p-3 flex flex-col items-center text-center min-h-[130px]", s.item ? "border-neon-purple/40 bg-neon-purple/5" : "border-white/10 border-dashed")} data-testid={`equip-slot-${s.slot}`}>
                                 <Icon className={cn("w-5 h-5 mb-1", s.item ? "text-neon-purple" : "text-muted-foreground/50")} />
-                                <div className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1">{s.label}</div>
-                                {s.item ? (
+                                <div className="text-[9px] uppercase tracking-wider text-muted-foreground mb-1">{de(s.label)}</div>
+                                {de(s.item ? (
                                     <>
                                         <div className="font-display font-bold text-white text-xs mb-1.5 leading-tight">{s.item.name}</div>
                                         <div className="mb-2"><EquipPills equip={s.item.equip} /></div>
                                         <button onClick={() => unequip(s.slot)} disabled={busyId === "uneq" + s.slot}
                                             className="mt-auto inline-flex items-center gap-1 text-[10px] font-mono text-neon-red hover:text-neon-red/80 disabled:opacity-50" data-testid={`unequip-${s.slot}`}>
-                                            <X className="w-3 h-3" /> Unequip
-                                        </button>
+                                            <X className="w-3 h-3" />{de(" Unequip")}</button>
                                     </>
                                 ) : (
-                                    <div className="text-[10px] text-muted-foreground/60 font-mono mt-auto">Empty</div>
-                                )}
+                                    <div className="text-[10px] text-muted-foreground/60 font-mono mt-auto">{de("Empty")}</div>
+                                ))}
                             </div>
                         );
                     })}
                 </div>
                 {equipment?.bonuses && Object.keys(equipment.bonuses).length > 0 && (
                     <div className="mt-4 pt-3 border-t border-white/10">
-                        <div className="text-[10px] uppercase tracking-wider text-neon-green/70 mb-2">Active passive bonuses</div>
+                        <div className="text-[10px] uppercase tracking-wider text-neon-green/70 mb-2">{de("Active passive bonuses")}</div>
                         <EquipPills equip={equipment.bonuses} />
                     </div>
                 )}
@@ -121,68 +121,66 @@ export default function Inventory() {
             <Panel className="p-5" data-testid="inventory-panel">
                 <div className="flex items-center gap-1.5 mb-3">
                     <Package className="w-4 h-4 text-neon-cyan" />
-                    <span className="font-display font-bold text-white">Items</span>
+                    <span className="font-display font-bold text-white">{de("Items")}</span>
                     <InfoTip text="Use a consumable to apply its effect (it's consumed). Equip apparel/devices/gear into an equipment slot for a passive bonus." testid="inventory-info" />
                 </div>
-                {inventory.length === 0 ? (
-                    <div className="text-sm text-muted-foreground">No items yet. Buy something from the Shop.</div>
+                {de(inventory.length === 0 ? (
+                    <div className="text-sm text-muted-foreground">{de("No items yet. Buy something from the Shop.")}</div>
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {inventory.map((it) => (
                             <div key={it.id} className="border border-white/10 rounded-sm p-3 flex flex-col" data-testid={`inv-item-${it.id}`}>
                                 <div className="flex items-center justify-between mb-1">
                                     <span className="font-display font-bold text-white text-sm">{it.name}</span>
-                                    <Pill tone="cyan" data-testid={`inv-qty-${it.id}`}>x{it.qty}</Pill>
+                                    <Pill tone="cyan" data-testid={`inv-qty-${it.id}`}>{de("x")}{de(it.qty)}</Pill>
                                 </div>
-                                <div className="mb-3 flex-1">{it.equippable ? <EquipPills equip={it.equip} /> : <EffectPills effects={it.effects} />}</div>
-                                {it.usable ? (
+                                <div className="mb-3 flex-1">{de(it.equippable ? <EquipPills equip={it.equip} /> : <EffectPills effects={it.effects} />)}</div>
+                                {de(it.usable ? (
                                     <KButton variant="primary" className="w-full" loading={busyId === "use" + it.id} onClick={() => use(it)} data-testid={`use-${it.id}`}>
-                                        <Check className="w-3.5 h-3.5" /> Use
-                                    </KButton>
+                                        <Check className="w-3.5 h-3.5" />{de(" Use")}</KButton>
                                 ) : it.equippable ? (
                                     it.equipped ? (
-                                        <div className="text-[10px] text-neon-purple font-mono uppercase tracking-wider py-2 text-center border border-neon-purple/30 rounded-sm" data-testid={`equipped-tag-${it.id}`}>✓ Equipped</div>
+                                        <div className="text-[10px] text-neon-purple font-mono uppercase tracking-wider py-2 text-center border border-neon-purple/30 rounded-sm" data-testid={`equipped-tag-${it.id}`}>{de("✓ Equipped")}</div>
                                     ) : (
                                         <KButton variant="ghost" className="w-full" loading={busyId === "eq" + it.id} onClick={() => equip(it)} data-testid={`equip-${it.id}`}>
-                                            <Shield className="w-3.5 h-3.5" /> Equip
-                                        </KButton>
+                                            <Shield className="w-3.5 h-3.5" />{de(" Equip")}</KButton>
                                     )
                                 ) : (
-                                    <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider py-2 text-center">No action</div>
-                                )}
+                                    <div className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider py-2 text-center">{de("No action")}</div>
+                                ))}
                             </div>
                         ))}
                     </div>
-                )}
+                ))}
             </Panel>
 
             {/* VEHICLES */}
             <Panel className="p-5" data-testid="garage-panel">
                 <div className="flex items-center gap-1.5 mb-3">
                     <Car className="w-4 h-4 text-neon-green" />
-                    <span className="font-display font-bold text-white">Your Garage</span>
+                    <span className="font-display font-bold text-white">{de("Your Garage")}</span>
                     <InfoTip text="Mounts & Carts you own. They unlock delivery work but cost fodder, stable dues and maintenance daily. Buy more at the Stables & Carts." testid="garage-info" />
                 </div>
-                {vehicles.length === 0 ? (
-                    <EmptyState icon={Car} title="No mounts and carts yet" sub="Buy one at the Stables & Carts to unlock delivery work." />
+                {de(vehicles.length === 0 ? (
+                    <EmptyState icon={Car} title={de("No mounts and carts yet")} sub={de("Buy one at the Stables & Carts to unlock delivery work.")} />
                 ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                         {vehicles.map((v) => (
                             <div key={v.instance_id} className="border border-white/10 rounded-sm p-4" data-testid={`owned-vehicle-${v.instance_id}`}>
                                 <div className="flex items-center justify-between mb-2">
                                     <span className="font-display font-bold text-white text-sm">{v.name}</span>
-                                    <Pill tone="green">Owned</Pill>
+                                    <Pill tone="green">{de("Owned")}</Pill>
                                 </div>
-                                <StatBar label="Condition" value={v.condition} color="#8EB89B" />
+                                <StatBar label={de("Condition")} value={v.condition} color="#8EB89B" />
                                 <div className="text-[11px] text-muted-foreground mt-2 flex items-center justify-between">
-                                    <span>Resale value</span>
-                                    <span className="font-mono text-neon-green tnum" data-testid={`resale-${v.instance_id}`}>~¤ {sellEstimate(v).toLocaleString()}</span>
+                                    <span>{de("Resale value")}</span>
+                                    <span className="font-mono text-neon-green tnum" data-testid={`resale-${v.instance_id}`}>~¤ {de(sellEstimate(v).toLocaleString("de-DE"))}</span>
                                 </div>
-                                <KButton variant="ghost" className="w-full mt-3" loading={busyId === "veh" + v.instance_id} onClick={() => sellVehicle(v)} data-testid={`sell-vehicle-${v.instance_id}`}>Sell · ~¤ {sellEstimate(v).toLocaleString()}</KButton>
+                                <KButton variant="ghost" className="w-full mt-3" loading={busyId === "veh" + v.instance_id} onClick={() => sellVehicle(v)} data-testid={`sell-vehicle-${v.instance_id}`}>{de("Sell · ~¤ ")}{de(sellEstimate(v).toLocaleString("de-DE"))}</KButton>
                             </div>
                         ))}
                     </div>
-                )}
+                ))}
             </Panel>
         </div>
     );

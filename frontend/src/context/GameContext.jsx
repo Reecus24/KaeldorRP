@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { toast } from "sonner";
 import { api, errMessage } from "@/lib/api";
@@ -137,10 +138,10 @@ export function GameProvider({ children }) {
             try {
                 const res = await fn();
                 await refresh();
-                if (successMsg) toast.success(successMsg);
+                if (successMsg) toast.success(de(successMsg));
                 return { ok: true, res };
             } catch (e) {
-                toast.error(errMessage(e));
+                toast.error(de(errMessage(e)));
                 await refresh();
                 return { ok: false, error: errMessage(e) };
             }
@@ -210,7 +211,7 @@ export function GameProvider({ children }) {
 
     return (
         <GameContext.Provider value={value}>
-            {children}
+            {de(children)}
         </GameContext.Provider>
     );
 }

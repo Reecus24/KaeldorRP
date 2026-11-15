@@ -6,6 +6,7 @@ import realm_engine as realm
 import world_engine as world
 from player_lock import player_operation
 from combat_content import COMBAT_CONTENT
+from localization import german_content
 
 
 class CombatStart(BaseModel):
@@ -206,7 +207,7 @@ async def leave_battle(bid:str,user:dict=Depends(current_user)):
 
 @api.get("/admin/combat/templates")
 async def combat_templates(admin:dict=Depends(admin_user)):
-    return {kind:deepcopy(value[1][0]) for kind,value in COMBAT_CONTENT.items()}
+    return {kind:german_content(value[1][0]) for kind,value in COMBAT_CONTENT.items()}
 
 
 @api.post("/admin/combat/preview")

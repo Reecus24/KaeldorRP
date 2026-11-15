@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from "react";
 import { api, setToken, clearToken, getToken } from "@/lib/api";
 
@@ -59,7 +60,7 @@ export function AuthProvider({ children }) {
 
     return (
         <AuthContext.Provider value={value}>
-            {children}
+            {de(children)}
         </AuthContext.Provider>
     );
 }

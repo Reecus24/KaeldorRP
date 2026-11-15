@@ -6,6 +6,7 @@ from game_models import now_utc, clamp, SKILLS, empty_ledger
 import game_models
 from config_schema import merge_config
 from contextvars import ContextVar
+from localization import de
 
 _event_time = ContextVar("kaeldor_event_time", default=None)
 
@@ -62,7 +63,7 @@ async def add_event(db, player_id, message, etype="info", severity="info", busin
         "ts": (_event_time.get() or now_utc()).isoformat(),
         "type": etype,
         "severity": severity,
-        "message": message,
+        "message": de(message),
     }
     if business_id:
         doc["business_id"] = business_id
@@ -72,7 +73,7 @@ async def add_event(db, player_id, message, etype="info", severity="info", busin
 async def add_notification(db, player_id, ntype, title, body="", severity="info", link=None):
     doc = {
         "id": uuid.uuid4().hex, "player_id": player_id, "type": ntype,
-        "title": title, "body": body, "severity": severity, "read": False,
+        "title": de(title), "body": de(body), "severity": severity, "read": False,
         "ts": (_event_time.get() or now_utc()).isoformat(),
     }
     if link:

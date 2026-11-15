@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { api, errMessage } from "@/lib/api";
 import { SectionTitle, Spinner, Panel, Pill, Money } from "@/components/game/primitives";
@@ -65,22 +66,22 @@ function LiveCityFeed({ onPlayerClick }) {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-neon-green opacity-75" />
                         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-neon-green" />
                     </span>
-                    <span className="font-mono text-xs uppercase tracking-wider text-neon-green">Live · auto-refresh 6s</span>
-                    <span className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">· click a name to jump to the player</span>
+                    <span className="font-mono text-xs uppercase tracking-wider text-neon-green">{de("Live · auto-refresh 6s")}</span>
+                    <span className="font-mono text-[10px] text-muted-foreground/70 hidden sm:inline">{de("· click a name to jump to the player")}</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5" data-testid="feed-filters">
                     {FEED_FILTERS.map((f) => (
                         <button key={f.key} onClick={() => setFilter(f.key)} data-testid={`feed-filter-${f.key}`}
                             className={cn("px-2.5 py-1 text-[11px] font-mono rounded-sm border transition-colors",
                                 filter === f.key ? "border-neon-cyan text-neon-cyan bg-neon-cyan/10" : "border-white/12 text-muted-foreground hover:text-white")}>
-                            {f.label}
+                            {de(f.label)}
                         </button>
                     ))}
                 </div>
             </div>
 
-            {events === null ? <Spinner /> : events.length === 0 ? (
-                <Panel className="p-6 text-center text-sm text-muted-foreground">No recent activity for this filter.</Panel>
+            {de(events === null ? <Spinner /> : events.length === 0 ? (
+                <Panel className="p-6 text-center text-sm text-muted-foreground">{de("No recent activity for this filter.")}</Panel>
             ) : (
                 <div className="space-y-1.5 max-h-[62vh] overflow-y-auto pr-1" data-testid="live-city-feed">
                     {events.map((e) => {
@@ -100,20 +101,20 @@ function LiveCityFeed({ onPlayerClick }) {
                                     <div className="flex items-center gap-2 flex-wrap">
                                         <button onClick={() => onPlayerClick && onPlayerClick(e.player_id, e.player_name)}
                                             className="font-display font-bold text-white text-xs hover:text-neon-cyan hover:underline underline-offset-2 transition-colors"
-                                            data-testid={`feed-player-${e.player_id}`} title="Jump to this player">
+                                            data-testid={`feed-player-${e.player_id}`} title={de("Jump to this player")}>
                                             {e.player_name}
                                         </button>
-                                        <span className={cn("font-mono text-[9px] uppercase tracking-wider", isDanger ? "text-[#FF4444]" : meta.tone)}>{e.type}</span>
-                                        {isDanger && <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#FF4444]/20 text-[#FF4444] border border-[#FF4444]/50" data-testid={`feed-danger-${e.id}`}>Danger</span>}
+                                        <span className={cn("font-mono text-[9px] uppercase tracking-wider", isDanger ? "text-[#FF4444]" : meta.tone)}>{de(e.type)}</span>
+                                        {isDanger && <span className="font-mono text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[#FF4444]/20 text-[#FF4444] border border-[#FF4444]/50" data-testid={`feed-danger-${e.id}`}>{de("Danger")}</span>}
                                     </div>
-                                    <p className={cn("text-[11px] leading-snug", isDanger ? "text-[#FF6666]" : "text-muted-foreground")}>{e.message}</p>
+                                    <p className={cn("text-[11px] leading-snug", isDanger ? "text-[#FF6666]" : "text-muted-foreground")}>{de(e.message)}</p>
                                 </div>
-                                <span className="font-mono text-[10px] text-muted-foreground/60 shrink-0 whitespace-nowrap">{feedTimeAgo(e.ts)}</span>
+                                <span className="font-mono text-[10px] text-muted-foreground/60 shrink-0 whitespace-nowrap">{de(feedTimeAgo(e.ts))}</span>
                             </div>
                         );
                     })}
                 </div>
-            )}
+            ))}
         </div>
     );
 }

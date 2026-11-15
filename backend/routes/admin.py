@@ -5,12 +5,13 @@ from journey_engine import COLLECTIONS as JOURNEY_COLLECTIONS, validate_definiti
 from realm_engine import COLLECTIONS as REALM_COLLECTIONS, validate_definition as validate_realm
 from world_engine import COLLECTIONS as WORLD_COLLECTIONS, validate_definition as validate_world
 from combat_engine import COLLECTIONS as COMBAT_COLLECTIONS, validate_definition as validate_combat
+from localization import german_content
 
 
 @api.get("/admin/journey/templates")
 async def journey_templates(admin: dict = Depends(admin_user)):
     from copy import deepcopy
-    return {kind: deepcopy(CONTENT_MAP[kind][1][0]) for kind in JOURNEY_COLLECTIONS}
+    return {kind: german_content(CONTENT_MAP[kind][1][0]) for kind in JOURNEY_COLLECTIONS}
 
 
 @api.post("/admin/journey/{kind}/validate")
