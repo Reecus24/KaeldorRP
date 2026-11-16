@@ -1,11 +1,12 @@
+import { de } from "@/lib/i18n";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { KButton, KInput } from "@/components/game/controls";
 import { errMessage } from "@/lib/api";
-import { Zap } from "lucide-react";
+import { Shield as Zap } from "lucide-react";
 
-const HERO = "https://images.unsplash.com/photo-1590347945111-a14c8efd9249?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHwyfHxkYXJrJTIwbmVvJTIwbm9pciUyMGNpdHklMjBzdHJlZXQlMjBuaWdodHxlbnwwfHx8fDE3ODI3ODg1Njh8MA&ixlib=rb-4.1.0&q=85";
+import HERO from "@/assets/ashen-march.svg";
 
 export default function Login() {
     const { login } = useAuth();
@@ -32,43 +33,32 @@ export default function Login() {
     return (
         <div className="min-h-screen flex">
             <div className="hidden lg:block w-1/2 relative">
-                <img src={HERO} alt="Kaeldor city" className="absolute inset-0 w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/70 to-transparent" />
+                <img src={HERO} alt={de("The mountains and old keep of the Ashen March")} className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#101A16] via-[#101A16]/70 to-transparent" />
                 <div className="absolute bottom-12 left-12 right-12">
-                    <h2 className="font-display font-black tracking-tighter text-5xl text-white leading-none neon-text">
-                        THE CITY<br />NEVER SLEEPS.
-                    </h2>
-                    <p className="text-muted-foreground mt-4 max-w-md">
-                        Start with nothing. Work shifts, study, hustle, build businesses — or take the risky road.
-                        Time keeps moving whether you're online or not.
-                    </p>
+                    <h2 className="font-display font-black tracking-tighter text-5xl text-white leading-none neon-text">{de("FROM FIELD")}<br />{de("TO LEGEND.")}</h2>
+                    <p className="text-muted-foreground mt-4 max-w-md">{de("Begin as a peasant. Master a craft, build a guild, serve the Crown — or disappear into Thornwood. Time keeps moving whether you're online or not.")}</p>
                 </div>
             </div>
 
-            <div className="flex-1 flex items-center justify-center p-6 kael-grid bg-[#050505]">
+            <div className="flex-1 flex items-center justify-center p-6 kael-grid bg-[#101A16]">
                 <div className="w-full max-w-sm">
                     <div className="flex items-center gap-2 mb-8">
                         <Zap className="w-7 h-7 text-neon-cyan" />
-                        <span className="font-display font-black tracking-tighter text-2xl">KAELDOR<span className="text-neon-cyan">.</span></span>
+                        <span className="font-display font-black tracking-tighter text-2xl">{de("KAELDOR")}<span className="text-neon-cyan">.</span></span>
                     </div>
-                    <h1 className="font-display font-bold text-2xl mb-1">Welcome back</h1>
-                    <p className="text-sm text-muted-foreground mb-6">Log in to continue your life in Kaeldor.</p>
+                    <h1 className="font-display font-bold text-2xl mb-1">{de("Welcome back")}</h1>
+                    <p className="text-sm text-muted-foreground mb-6">{de("Log in to continue your life in Kaeldor.")}</p>
 
                     <form onSubmit={submit} className="space-y-4">
-                        <KInput label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@kaeldor.com" testid="login-email" />
-                        <KInput label="Password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" testid="login-password" />
-                        {error && <div className="text-neon-red text-xs font-mono" data-testid="login-error">{error}</div>}
-                        <KButton type="submit" loading={loading} className="w-full py-3" testid="login-submit" data-testid="login-submit">
-                            Enter Kaeldor
-                        </KButton>
+                        <KInput label={de("Email")} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={de("you@kaeldor.com")} testid="login-email" />
+                        <KInput label={de("Password")} type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder={de("••••••••")} testid="login-password" />
+                        {error && <div className="text-neon-red text-xs font-mono" data-testid="login-error">{de(error)}</div>}
+                        <KButton type="submit" loading={loading} className="w-full py-3" testid="login-submit" data-testid="login-submit">{de("Enter Kaeldor")}</KButton>
                     </form>
 
-                    <p className="text-sm text-muted-foreground mt-6">
-                        New to the city?{" "}
-                        <Link to="/register" className="text-neon-cyan hover:underline" data-testid="goto-register">Create an account</Link>
-                    </p>
-                    <p className="text-[11px] text-muted-foreground/60 mt-4 font-mono">
-                        Admin demo: admin@kaeldor.com / admin123
+                    <p className="text-sm text-muted-foreground mt-6">{de("New to the realm?")}{de(" ")}
+                        <Link to="/register" className="text-neon-cyan hover:underline" data-testid="goto-register">{de("Create an account")}</Link>
                     </p>
                 </div>
             </div>

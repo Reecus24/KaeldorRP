@@ -1,3 +1,5 @@
+import { de } from "@/lib/i18n";
+import { worldLabel } from "@/lib/helpers";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "@/lib/api";
@@ -6,7 +8,7 @@ import { useGame } from "@/context/GameContext";
 import { SectionTitle, Spinner, Panel, Pill, StatBar } from "@/components/game/primitives";
 import { KButton } from "@/components/game/controls";
 import { SKILL_LABELS, scheduleLabel, computeGameTime, fmtShiftClock, nextShiftStart } from "@/lib/helpers";
-import { BadgeCheck, TrendingUp, Briefcase, Clock, Building2, LogOut, AlertTriangle, CalendarClock, X } from "lucide-react";
+import { BadgeCheck, TrendingUp, Hammer as Briefcase, Clock, Castle as Building2, LogOut, AlertTriangle, CalendarClock, X } from "lucide-react";
 
 export default function CurrentJob() {
     const { state, player, act, refresh } = useGame();
@@ -57,13 +59,13 @@ export default function CurrentJob() {
     if (!npc && playerJobs.length === 0) {
         return (
             <div className="space-y-6">
-                <SectionTitle icon={BadgeCheck} title="Current Job" sub="You don't have a job yet." />
+                <SectionTitle icon={BadgeCheck} title={de("My Trade")} sub={de("You don't have a job yet.")} />
                 <Panel className="p-10 text-center">
                     <Briefcase className="w-10 h-10 mx-auto text-muted-foreground/40 mb-3" />
-                    <p className="text-muted-foreground mb-4">Get hired at the Job Center, or work for a real player in the Job Market.</p>
+                    <p className="text-muted-foreground mb-4">{de("Get hired at the Guild Noticeboard, or work for a real player in the Job Market.")}</p>
                     <div className="flex gap-2 justify-center">
-                        <Link to="/jobs"><KButton>Browse Jobs</KButton></Link>
-                        <Link to="/job-market"><KButton variant="ghost">Player Job Market</KButton></Link>
+                        <Link to="/jobs"><KButton>{de("Browse Jobs")}</KButton></Link>
+                        <Link to="/job-market"><KButton variant="ghost">{de("Player Job Market")}</KButton></Link>
                     </div>
                 </Panel>
             </div>
@@ -78,47 +80,41 @@ export default function CurrentJob() {
 
     return (
         <div className="space-y-6">
-            <SectionTitle icon={BadgeCheck} kicker="Where you work" title={npc ? job.title : "Your Employment"}
-                sub={npc && playerJobs.length > 0 ? "You hold both an NPC job and player-business work — shifts can't overlap." : undefined} />
+            <SectionTitle icon={BadgeCheck} kicker={de("Where you work")} title={de(npc ? job.title : "Your Employment")}
+                sub={de(npc && playerJobs.length > 0 ? "You hold both an NPC job and player-workshop work — shifts can't overlap." : undefined)} />
 
             {playerJobs.length > 0 && (
                 <Panel className="p-5" data-testid="current-player-jobs">
                     <div className="flex items-center gap-2 mb-2 flex-wrap">
                         <Building2 className="w-4 h-4 text-neon-purple" />
-                        <span className="font-display font-bold text-white">Player-Business Employment</span>
-                        <Pill tone="cyan">Auto-work on schedule</Pill>
+                        <span className="font-display font-bold text-white">{de("Player-Workshop Employment")}</span>
+                        <Pill tone="cyan">{de("Auto-work on schedule")}</Pill>
                     </div>
-                    <p className="text-[11px] text-muted-foreground mb-3">
-                        You work automatically during your scheduled hours — wages and business output accrue in real time, even while offline.
-                        You can't start other physical activities (sleep, travel, courses, other shifts) while on shift. Clock out early to free up,
-                        but you forfeit the rest of today's pay and take a reliability hit.
-                    </p>
-                    <div className="grid sm:grid-cols-2 gap-3">
+                    <p className="text-[11px] text-muted-foreground mb-3">{de("You work automatically during your scheduled hours — wages and workshop output accrue in real time, even while offline. You can't start other physical activities (sleep, travel, courses, other shifts) while on shift. Clock out early to free up, but you forfeit the rest of today's pay and take a reliability hit.")}</p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         {playerJobs.map((e) => (
                             <div key={e.id} className="p-3 border border-white/10 rounded-sm" data-testid={`cur-emp-${e.id}`}>
                                 <div className="flex items-center justify-between mb-1">
                                     <span className="font-display font-bold text-white text-sm">{e.business_name}</span>
-                                    <Pill tone="green">${e.wage_per_hour}/h</Pill>
+                                    <Pill tone="green">¤ {de(e.wage_per_hour)}{de("/h")}</Pill>
                                 </div>
-                                <div className="text-[11px] text-muted-foreground capitalize mb-1">{(e.role || "").replace(/_/g, " ")} · {Math.round(e.total_hours_worked || 0)}h worked · perf {Math.round(e.performance)}</div>
+                                <div className="text-[11px] text-muted-foreground capitalize mb-1">{de(worldLabel(e.role || ""))} · {de(Math.round(e.total_hours_worked || 0))}{de("h worked · perf ")}{de(Math.round(e.performance))}</div>
                                 <div className="flex items-center gap-1.5 mb-2 flex-wrap">
-                                    <Pill tone="purple"><Clock className="w-3 h-3 mr-0.5" />{scheduleLabel(e.schedule)}</Pill>
-                                    {e.on_shift
-                                        ? <Pill tone="green" data-testid={`cur-emp-onshift-${e.id}`}>On shift now</Pill>
-                                        : <Pill tone="yellow" data-testid={`cur-emp-offshift-${e.id}`}>Off shift</Pill>}
+                                    <Pill tone="purple"><Clock className="w-3 h-3 mr-0.5" />{de(scheduleLabel(e.schedule))}</Pill>
+                                    {de(e.on_shift
+                                        ? <Pill tone="green" data-testid={`cur-emp-onshift-${e.id}`}>{de("On shift now")}</Pill>
+                                        : <Pill tone="yellow" data-testid={`cur-emp-offshift-${e.id}`}>{de("Off shift")}</Pill>)}
                                 </div>
                                 {e.today && e.today.hours > 0 && (
-                                    <div className="text-[10px] text-muted-foreground mb-2 border-l-2 border-neon-purple/40 pl-2" data-testid={`cur-emp-today-${e.id}`}>
-                                        Today: {e.today.hours}h · earned <span className="text-neon-green">${Math.round(e.today.wage)}</span>
+                                    <div className="text-[10px] text-muted-foreground mb-2 border-l-2 border-neon-purple/40 pl-2" data-testid={`cur-emp-today-${e.id}`}>{de("Today: ")}{de(e.today.hours)}{de("h · earned ")}<span className="text-neon-green">¤ {de(Math.round(e.today.wage))}</span>
                                     </div>
                                 )}
-                                {e.on_shift ? (
+                                {de(e.on_shift ? (
                                     <KButton variant="danger" className="w-full" loading={busy} onClick={() => clockOut(e)} data-testid={`clock-out-${e.id}`}>
-                                        <LogOut className="w-3.5 h-3.5" /> Clock Out Early
-                                    </KButton>
+                                        <LogOut className="w-3.5 h-3.5" />{de(" Clock Out Early")}</KButton>
                                 ) : (
-                                    <Link to="/job-market"><KButton variant="ghost" className="w-full" data-testid={`cur-emp-manage-${e.id}`}>Manage in Player Jobs</KButton></Link>
-                                )}
+                                    <Link to="/job-market"><KButton variant="ghost" className="w-full" data-testid={`cur-emp-manage-${e.id}`}>{de("Manage in Guild Contracts")}</KButton></Link>
+                                ))}
                             </div>
                         ))}
                     </div>
@@ -127,60 +123,53 @@ export default function CurrentJob() {
 
             {npc && (
             <>
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <Panel className="p-5">
                     <div className="flex items-center justify-between mb-4">
                         <div className="flex items-center gap-2">
-                            <span className="font-display font-bold text-white">Your Position</span>
-                            <Pill tone="purple">Tier {j.tier || 1}</Pill>
+                            <span className="font-display font-bold text-white">{de("Your Position")}</span>
+                            <Pill tone="purple">{de("Tier ")}{de(j.tier || 1)}</Pill>
                         </div>
-                        <span className="font-mono text-neon-green text-lg tnum">${j.hourly_wage}/h</span>
+                        <span className="font-mono text-neon-green text-lg tnum">¤ {de(j.hourly_wage)}{de("/h")}</span>
                     </div>
                     <div className="space-y-3">
-                        <StatBar label="Reliability" value={job.reliability || 50} color="#00F3FF" />
+                        <StatBar label={de("Reliability")} value={job.reliability || 50} color="#D1B579" />
                         <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Hours worked</span>
-                            <span className="font-mono text-white tnum" data-testid="hours-worked">{Math.round(job.hours_worked || 0)}h</span>
+                            <span className="text-muted-foreground">{de("Hours worked")}</span>
+                            <span className="font-mono text-white tnum" data-testid="hours-worked">{de(Math.round(job.hours_worked || 0))}{de("h")}</span>
                         </div>
                         <div className="flex items-center justify-between text-sm">
-                            <span className="text-muted-foreground">Shifts worked</span>
-                            <span className="font-mono text-white tnum">{job.shifts_worked || 0}</span>
+                            <span className="text-muted-foreground">{de("Shifts worked")}</span>
+                            <span className="font-mono text-white tnum">{de(job.shifts_worked || 0)}</span>
                         </div>
                         <div className="flex flex-wrap gap-1">
-                            {Object.keys(j.skill_xp || {}).map((s) => <Pill key={s} tone="cyan">{SKILL_LABELS[s] || s}</Pill>)}
+                            {Object.keys(j.skill_xp || {}).map((s) => <Pill key={s} tone="cyan">{de(SKILL_LABELS[s] || s)}</Pill>)}
                         </div>
                     </div>
-                    <KButton variant="danger" className="w-full mt-5" onClick={quit} loading={busy} data-testid="quit-job-button">Quit Job</KButton>
+                    <KButton variant="danger" className="w-full mt-5" onClick={quit} loading={busy} data-testid="quit-job-button">{de("Quit Job")}</KButton>
                 </Panel>
 
                 <Panel className="p-5">
                     <div className="flex items-center gap-2 mb-4">
                         <CalendarClock className="w-4 h-4 text-neon-cyan" />
-                        <span className="font-display font-bold text-white">Sign Up for a Shift</span>
+                        <span className="font-display font-bold text-white">{de("Sign Up for a Shift")}</span>
                     </div>
-                    {player?.registered_shift ? (
+                    {de(player?.registered_shift ? (
                         <div className="border border-neon-green/40 bg-neon-green/5 rounded-sm p-3" data-testid="registered-shift">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
                                 <BadgeCheck className="w-4 h-4 text-neon-green" />
-                                <span className="font-display font-bold text-white text-sm">{player.registered_shift.shift_name}</span>
-                                <Pill tone="green">Signed up</Pill>
+                                <span className="font-display font-bold text-white text-sm">{de(player.registered_shift.shift_name)}</span>
+                                <Pill tone="green">{de("Signed up")}</Pill>
                             </div>
-                            <p className="text-[11px] text-muted-foreground mb-3">
-                                Starts automatically at <span className="text-white font-mono">{String(player.registered_shift.start_hour).padStart(2, "0")}:00</span> game time
-                                ({player.registered_shift.duration_hours}h). Make sure you're free then — if you're busy, you'll miss the shift.
-                            </p>
+                            <p className="text-[11px] text-muted-foreground mb-3">{de("Starts automatically at ")}<span className="text-white font-mono">{de(String(player.registered_shift.start_hour).padStart(2, "0"))}:00</span>{de(" game time (")}{de(player.registered_shift.duration_hours)}{de("h). Make sure you're free then — if you're busy, you'll miss the shift.")}</p>
                             <KButton variant="danger" className="w-full" onClick={cancelShift} loading={busy} data-testid="cancel-shift-button">
-                                <X className="w-3.5 h-3.5" /> Cancel Sign-Up
-                            </KButton>
+                                <X className="w-3.5 h-3.5" />{de(" Cancel Sign-Up")}</KButton>
                         </div>
                     ) : blocked ? (
-                        <p className="text-sm text-neon-yellow font-mono">You're in {player.status}. You can't sign up for shifts right now.</p>
+                        <p className="text-sm text-neon-yellow font-mono">{de("You're in ")}{de(player.status)}{de(". You can't sign up for shifts right now.")}</p>
                     ) : (
                         <>
-                            <p className="text-[11px] text-muted-foreground mb-3">
-                                You must sign up <span className="text-white">before</span> a shift begins — you can't jump into one after it's started.
-                                When the start time arrives, your character clocks in automatically. Night and long shifts pay more but carry higher accident risk.
-                            </p>
+                            <p className="text-[11px] text-muted-foreground mb-3">{de("You must sign up ")}<span className="text-white">{de("before")}</span>{de(" a shift begins — you can't jump into one after it's started. When the start time arrives, your character clocks in automatically. Night and long shifts pay more but carry higher accident risk.")}</p>
                             <div className="grid grid-cols-1 gap-2">
                                 {(j.shift_options || []).filter((s) => typeof s === "object" && s !== null).map((s) => {
                                     const est = Math.round((j.hourly_wage || 0) * s.duration_hours * (state?.effectiveness || 1) * (s.pay_multiplier || 1));
@@ -191,26 +180,25 @@ export default function CurrentJob() {
                                         <div key={s.id} className="border border-white/12 rounded-sm p-3" data-testid={`shift-option-${s.id}`}>
                                             <div className="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                                                 <span className="font-display font-bold text-white text-sm">{s.name}</span>
-                                                <span className="font-mono text-neon-green tnum">~${est}</span>
+                                                <span className="font-mono text-neon-green tnum">~¤ {de(est)}</span>
                                             </div>
                                             <div className="flex items-center gap-1.5 flex-wrap mb-2.5">
-                                                <Pill tone="cyan">{s.duration_hours}h</Pill>
-                                                <Pill><Clock className="w-3 h-3 mr-0.5" />{fmtShiftClock(s)}</Pill>
-                                                {Number(s.pay_multiplier) !== 1 && <Pill tone="green">×{s.pay_multiplier} pay</Pill>}
-                                                {Number(s.xp_multiplier) !== 1 && <Pill tone="purple">×{s.xp_multiplier} XP</Pill>}
-                                                {highRisk
-                                                    ? <Pill tone="red"><AlertTriangle className="w-3 h-3 mr-0.5" />High risk</Pill>
-                                                    : (s.injury_risk > 0 ? <Pill tone="yellow">Low risk</Pill> : null)}
+                                                <Pill tone="cyan">{de(s.duration_hours)}{de("h")}</Pill>
+                                                <Pill><Clock className="w-3 h-3 mr-0.5" />{de(fmtShiftClock(s))}</Pill>
+                                                {Number(s.pay_multiplier) !== 1 && <Pill tone="green">×{de(s.pay_multiplier)}{de(" pay")}</Pill>}
+                                                {Number(s.xp_multiplier) !== 1 && <Pill tone="purple">×{de(s.xp_multiplier)}{de(" XP")}</Pill>}
+                                                {de(highRisk
+                                                    ? <Pill tone="red"><AlertTriangle className="w-3 h-3 mr-0.5" />{de("High risk")}</Pill>
+                                                    : (s.injury_risk > 0 ? <Pill tone="yellow">{de("Low risk")}</Pill> : null))}
                                             </div>
-                                            <KButton variant="green" className="w-full" onClick={() => register(s)} loading={busy} data-testid={`register-shift-${s.id}`}>
-                                                Sign Up{startsIn != null ? ` · starts in ${startsIn >= 60 ? `${Math.round(startsIn / 60)}h` : `${startsIn}m`}` : ""}
+                                            <KButton variant="green" className="w-full" onClick={() => register(s)} loading={busy} data-testid={`register-shift-${s.id}`}>{de("Sign Up")}{de(startsIn != null ? ` · starts in ${startsIn >= 60 ? `${Math.round(startsIn / 60)}h` : `${startsIn}m`}` : "")}
                                             </KButton>
                                         </div>
                                     );
                                 })}
                             </div>
                         </>
-                    )}
+                    ))}
                 </Panel>
             </div>
 
@@ -218,38 +206,38 @@ export default function CurrentJob() {
                 <Panel className="p-5 border-neon-purple/30" data-testid="promotion-panel">
                     <div className="flex items-center gap-2 mb-3 flex-wrap">
                         <TrendingUp className="w-4 h-4 text-neon-purple" />
-                        <span className="font-display font-bold text-white">Promotion: {promo.target.title}</span>
-                        <Pill tone="cyan">Tier {promo.target.tier}</Pill>
-                        <span className="font-mono text-neon-green ml-auto">${promo.target.hourly_wage}/h</span>
+                        <span className="font-display font-bold text-white">{de("Promotion: ")}{de(promo.target.title)}</span>
+                        <Pill tone="cyan">{de("Tier ")}{de(promo.target.tier)}</Pill>
+                        <span className="font-mono text-neon-green ml-auto">¤ {de(promo.target.hourly_wage)}{de("/h")}</span>
                     </div>
 
                     <div className="mb-3">
                         <div className="flex justify-between items-center text-[11px] font-mono mb-1.5">
-                            <span className="uppercase tracking-wider text-muted-foreground">Hours worked toward promotion</span>
-                            <span className="text-white tnum" data-testid="promo-hours">{Math.round(promo.have_hours)} / {promo.need_hours}h</span>
+                            <span className="uppercase tracking-wider text-muted-foreground">{de("Hours worked toward promotion")}</span>
+                            <span className="text-white tnum" data-testid="promo-hours">{de(Math.round(promo.have_hours))} / {de(promo.need_hours)}{de("h")}</span>
                         </div>
                         <div className="h-2.5 w-full bg-white/5 border border-white/10 overflow-hidden rounded-sm">
                             <div className="h-full transition-all duration-500 rounded-sm"
-                                style={{ width: `${Math.min(100, (promo.have_hours / (promo.need_hours || 1)) * 100)}%`, backgroundColor: "#B026FF", boxShadow: "0 0 10px #B026FF88" }} />
+                                style={{ width: `${Math.min(100, (promo.have_hours / (promo.need_hours || 1)) * 100)}%`, backgroundColor: "#B6A0CC", boxShadow: "0 0 10px #B6A0CC88" }} />
                         </div>
                     </div>
 
                     <div className="flex flex-wrap gap-1.5 mb-3">
-                        <Pill tone={promo.hours_met ? "green" : "yellow"}>{promo.need_hours}h worked</Pill>
-                        {Object.entries(promo.requirements?.skills || {}).map(([s, l]) => <Pill key={s} tone="cyan">{SKILL_LABELS[s] || s} Lv {l}</Pill>)}
-                        {(promo.requirements?.education || []).map((e) => <Pill key={e}>{e.replace(/_/g, " ")}</Pill>)}
-                        {promo.requirements?.reputation && <Pill>Rep {promo.requirements.reputation}</Pill>}
-                        <Pill tone={promo.reliability >= (promo.requirements?.min_reliability || 55) ? "green" : "yellow"}>Reliability {promo.reliability}</Pill>
+                        <Pill tone={promo.hours_met ? "green" : "yellow"}>{de(promo.need_hours)}{de("h worked")}</Pill>
+                        {Object.entries(promo.requirements?.skills || {}).map(([s, l]) => <Pill key={s} tone="cyan">{de(SKILL_LABELS[s] || s)}{de(" Lv ")}{de(l)}</Pill>)}
+                        {(promo.requirements?.education || []).map((e) => <Pill key={e}>{de(worldLabel(e))}</Pill>)}
+                        {promo.requirements?.reputation && <Pill>{de("Rep ")}{de(promo.requirements.reputation)}</Pill>}
+                        <Pill tone={promo.reliability >= (promo.requirements?.min_reliability || 55) ? "green" : "yellow"}>{de("Reliability ")}{de(promo.reliability)}</Pill>
                     </div>
 
-                    {promo.eligible ? (
-                        <KButton variant="primary" onClick={promote} loading={busy} data-testid="promote-button">Accept Promotion</KButton>
+                    {de(promo.eligible ? (
+                        <KButton variant="primary" onClick={promote} loading={busy} data-testid="promote-button">{de("Accept Promotion")}</KButton>
                     ) : (
                         <div className="space-y-1" data-testid="promotion-blocked">
-                            {promo.hours_met && <div className="text-[11px] text-neon-cyan font-mono">You have enough hours, but you still need:</div>}
-                            {promo.reasons.map((r, i) => <div key={i} className="text-[11px] text-neon-yellow font-mono">• {r}</div>)}
+                            {promo.hours_met && <div className="text-[11px] text-neon-cyan font-mono">{de("You have enough hours, but you still need:")}</div>}
+                            {promo.reasons.map((r, i) => <div key={i} className="text-[11px] text-neon-yellow font-mono">• {de(r)}</div>)}
                         </div>
-                    )}
+                    ))}
                 </Panel>
             )}
             </>

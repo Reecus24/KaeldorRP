@@ -1,0 +1,53 @@
+.illustrated-atlas {
+    --map-ink: #55462e;
+    --map-paper: #e1cca0;
+    --map-brass: #b49a62;
+    --map-red: #874235;
+    border: 1px solid #ad95643d;
+    border-radius: 7px;
+    background: #1c2c23;
+    box-shadow: 0 12px 32px #050d0845, 0 0 0 4px #a18b5010;
+}
+.illustrated-atlas .atlas-toolbar { padding: 13px 14px; background: #1d3026; border-bottom: 1px solid #b89d5b55; gap: 12px; flex-wrap: wrap; }
+.illustrated-atlas .cartography-heading { display: flex; gap: 10px; align-items: center; color: #c3af78; }
+.cartography-heading>div { display: grid; gap: 4px; }
+.cartography-heading strong { font: 20px Georgia, serif; color: #e6d5a7; font-weight: 400; }
+.cartography-heading small { font-size: 10px; color: #a9b59d; letter-spacing: .35px; }
+.illustrated-atlas .cartography-tools { gap: 5px; }
+.illustrated-atlas .cartography-tools button { width: 44px; height: 44px; padding: 9px; border-color: #a58c5540; color: #c5b584; background: #24362a; }
+.illustrated-atlas .cartography-tools button:hover { background: #354832; border-color: #c8ad74; }
+.illustrated-atlas .cartography-tools button[aria-pressed=true] { color: #eadaad; border-color: #c6aa6a; background: #a48b4224; }
+.cartography-tool-divider { width: 1px; height: 20px; background: #b79c5f40; margin: 0 4px; }
+.cartography-zoom { width: 29px; text-align: center; font-size: 10px; font-variant-numeric: tabular-nums; }
+.cartography-frame { position: relative; padding: 7px; background: #91784d; box-shadow: inset 0 0 0 1px #ebd4a055, inset 0 0 20px #3d2a1545; }
+.illustrated-atlas .atlas-viewport { background: var(--map-paper); max-height: 540px; scrollbar-color: #8f7951 #c2aa7b; }
+.illustrated-atlas .atlas-viewport svg { cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.illustrated-atlas .atlas-viewport svg:active { cursor: grabbing; }
+.illustrated-atlas .atlas-viewport svg:focus-visible { outline-color: #8f4134; }
+.cartography-field:hover { fill: #fff3c4; fill-opacity: .16; stroke: #856541; stroke-opacity: .8; stroke-dasharray: 3 3; }
+.cartography-compass { position: absolute; bottom: 20px; right: 24px; width: 65px; color: #5d4c2e; filter: drop-shadow(0 1px 0 #fff0cc80); pointer-events: none; opacity: .8; }
+.cartography-compass svg { display: block; width: 100%; }
+.cartography-footer { display: flex; justify-content: space-between; gap: 10px; padding: 12px 17px; border-bottom: 1px solid #b79c5f2b; font-size: 8px; letter-spacing: 1.5px; color: #ac9767; }
+.cartography-footer b { margin: 0 5px; font-weight: normal; }
+.cartography-footer>span:last-child { white-space: nowrap; letter-spacing: .5px; }
+.illustrated-atlas .atlas-legend { padding: 14px 17px 10px; gap: 10px 18px; }
+.illustrated-atlas .atlas-fog { background: repeating-linear-gradient(45deg,#c9b184 0 2px,#dfcba1 2px 4px); border-color: #b09b76; }
+.illustrated-atlas .atlas-site-key { background: #c5aa77; border: 1px solid #72573c; transform: rotate(45deg); border-radius: 1px; width: 8px; height: 8px; margin: 1px; }
+.illustrated-atlas .atlas-you { background: var(--map-red); border: 1px solid #ebd4a4; }
+.illustrated-atlas .atlas-friend { background: #537a8d; border: 1px solid #decca4; }
+.illustrated-atlas .atlas-coordinates { padding: 2px 17px 16px; }
+.illustrated-atlas .atlas-coordinates small { font-size: 10px; color: #8fa18b; }
+@media(max-width:1100px) { .illustrated-atlas .atlas-viewport { max-height: 460px; } }
+@media(max-width:520px) {
+    .illustrated-atlas .atlas-toolbar { padding: 13px 11px 10px; gap: 13px; }
+    .cartography-heading strong { font-size: 21px; }
+    .illustrated-atlas .cartography-tools { width: 100%; justify-content: space-between; gap: 3px; }
+    .cartography-tool-divider { margin: 0; }
+    .cartography-frame { padding: 5px; }
+    .illustrated-atlas .atlas-viewport { max-height: 370px; }
+    .cartography-compass { width: 49px; bottom: 15px; right: 16px; }
+    .cartography-footer { padding: 10px 12px; font-size: 7px; letter-spacing: .7px; }
+    .cartography-footer b { margin: 0 2px; }
+    .illustrated-atlas .atlas-legend { padding: 12px; gap: 10px 14px; }
+    .illustrated-atlas .atlas-coordinates { padding: 2px 12px 14px; }
+}

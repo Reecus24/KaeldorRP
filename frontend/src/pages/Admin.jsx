@@ -1,13 +1,14 @@
+import { de } from "@/lib/i18n";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { api, errMessage } from "@/lib/api";
 import { SectionTitle, Spinner, Panel, Pill, Money } from "@/components/game/primitives";
 import { KButton, KInput } from "@/components/game/controls";
 import { money } from "@/lib/helpers";
 import {
-    Settings, Settings2, Plus, Pencil, Trash2, X, Database, Users, SlidersHorizontal, DollarSign, Gauge,
-    MapPin, Store, Clock, Briefcase, LayoutDashboard, Building2, Skull, GripVertical, RotateCcw, Eye, EyeOff,
-    Activity, TrendingUp, Wallet, Zap, GraduationCap, Sparkles, User, BadgeCheck,
-    ShoppingCart, Scale, Home, Car, Bike, Truck, Gem, HeartPulse, Radio, AlertTriangle, Search,
+    Settings, Settings2, Plus, Pencil, Trash2, X, Database, Users, SlidersHorizontal, Coins as DollarSign, Gauge,
+    MapPin, Store, Clock, Hammer as Briefcase, Castle as LayoutDashboard, Castle as Building2, Skull, GripVertical, RotateCcw, Eye, EyeOff,
+    Activity, TrendingUp, Wallet, Shield as Zap, BookOpen as GraduationCap, Sparkles, User, BadgeCheck,
+    ShoppingCart, Scale, Home, Compass as Car, Footprints as Bike, Package as Truck, Gem, HeartPulse, Radio, AlertTriangle, Search,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,14 @@ import { SortableContext, horizontalListSortingStrategy, useSortable, arrayMove 
 import { CSS } from "@dnd-kit/utilities";
 
 import { ContentEditor } from "./admin/shared";
+import { Shield as ShieldRealm } from "lucide-react";
+import JourneyStudio from "./admin/JourneyStudio";
+import StorytellerDesk from "./admin/StorytellerDesk";
+import WorldCharacters from "./admin/WorldCharacters";
+import EventPickerStudio from "./admin/EventPickerStudio";
+import AtlasStudio from "./admin/AtlasStudio";
+import MapEditor from "./admin/MapEditor";
+import CombatStudio from "./admin/CombatStudio";
 import { ConfigEditor, EconomyTuner, TuningPanel, MarketsPanel } from "./admin/EconomyPanels";
 import { PlayersTable, StatsView, CharacterOriginsPanel } from "./admin/PlayerPanels";
 import { LocationsPanel, CityShopsPanel, JobSectorsPanel, VehicleCategoriesPanel } from "./admin/CityPanels";
@@ -23,46 +32,51 @@ import { JobShiftsPanel, JobApplicationsPanel } from "./admin/JobPanels";
 import { LiveCityFeed } from "./admin/OverviewPanels";
 
 const ADMIN_GROUPS = [
+    { key: "combat", label: "Combat Sandbox", icon: ShieldRealm, children: [{key:"combat_encounters",label:"Encounters & Battles"},{key:"combat_enemies",label:"NPCs & Animals"},{key:"combat_actions",label:"Combat Actions"},{key:"combat_outcomes",label:"Picker Outcomes"},{key:"army_units",label:"Army Units"}] },
+    { key: "world", label: "Open World", icon: MapPin, children: [{ key: "atlas", label: "Welt & Erkundung" }, { key: "world_day_events", label: "Day Picker" }, { key: "world_travel_events", label: "Travel Picker" }, { key: "world_weather", label: "Weather Picker" }, { key: "world_intents", label: "Storyteller Desk" }, { key: "world_characters", label: "Characters & Memories" }, { key: "world_regions", label: "Feste Orte & Wege" }, { key: "world_npcs", label: "People & Routines" }, { key: "world_actions", label: "Actions & Dice" }, { key: "world_quests", label: "NPC Quests" }, { key: "world_professions", label: "Learned Professions" }, { key: "world_skills", label: "Skills" }, { key: "world_charters", label: "Founding Charters" }, { key: "world_origins", label: "Origin Picker" }] },
+    { key: "realm", label: "Fantasy Realm", icon: ShieldRealm, children: [{ key: "realm_ranks", label: "Life Ranks" }, { key: "factions", label: "Factions & Ranks" }, { key: "expeditions", label: "Expeditions" }] },
+    { key: "journey", label: "Stories & Goals", icon: Sparkles,
+      children: [{ key: "journey_goals", label: "Ambitions" }, { key: "story_arcs", label: "Stories" }, { key: "city_events", label: "Realm Events" }] },
     { key: "overview", label: "Overview", icon: LayoutDashboard, locked: true,
-      children: [{ key: "stats", label: "Dashboard" }, { key: "feed", label: "Live Feed" }] },
+      children: [{ key: "stats", label: "Village" }, { key: "feed", label: "Live Feed" }] },
     { key: "economy", label: "Economy", icon: DollarSign,
       children: [
-          { key: "economy", label: "Economy Sandbox" }, { key: "business_types", label: "Businesses" },
-          { key: "items", label: "Items" }, { key: "housing", label: "Housing" }, { key: "vehicles", label: "Vehicles" }] },
+          { key: "economy", label: "Economy Sandbox" }, { key: "business_types", label: "Workshops" },
+          { key: "items", label: "Items" }, { key: "housing", label: "Housing" }, { key: "vehicles", label: "Mounts & Carts" }] },
     { key: "tuning", label: "Gameplay Tuning", icon: Gauge,
       children: [
           { key: "tuning", label: "Tuning" }, { key: "config", label: "Config" }, { key: "actions", label: "Actions" },
           { key: "courses", label: "Courses" }, { key: "jobs", label: "Jobs" }, { key: "jobshifts", label: "Job Shifts" }, { key: "jobapps", label: "Applications" }, { key: "random_events", label: "Events" }] },
     { key: "players", label: "Player Management", icon: Users,
       children: [
-          { key: "players", label: "Players" }, { key: "origins", label: "Character Origins" }, { key: "employee_roles", label: "Emp Roles" }, { key: "employee_traits", label: "Emp Traits" },
+          { key: "players", label: "Players" }, { key: "origins", label: "Peasant Origins" }, { key: "employee_roles", label: "Emp Roles" }, { key: "employee_traits", label: "Emp Traits" },
           { key: "staffing_requirements", label: "Staffing" }, { key: "training_options", label: "Training" }, { key: "employee_events", label: "Staff Events" },
           { key: "npc_archetypes", label: "NPC Archetypes" }, { key: "social_traits", label: "Personality" },
           { key: "relationship_actions", label: "Rel. Actions" }, { key: "gift_types", label: "Gifts" }, { key: "social_events", label: "Social Events" }] },
-    { key: "city", label: "City Infrastructure", icon: Building2,
-      children: [{ key: "cityshops", label: "City Shops" }, { key: "jobsectors", label: "Job Sectors" }, { key: "vehiclecats", label: "Vehicle Categories" }, { key: "locations", label: "Locations" }] },
-    { key: "underworld", label: "Underworld & Finance", icon: Skull,
+    { key: "city", label: "Realm Stewardship", icon: Building2,
+      children: [{ key: "cityshops", label: "Realm Shops" }, { key: "jobsectors", label: "Job Sectors" }, { key: "vehiclecats", label: "Stable Categories" }, { key: "locations", label: "Locations" }] },
+    { key: "underworld", label: "Underworld & Stewardship", icon: Skull,
       children: [{ key: "illegal_actions", label: "Illegal" }, { key: "markets", label: "Markets" }] },
 ];
 const cmoney = (n) => {
     const v = Number(n || 0);
     const a = Math.abs(v);
     const sign = v < 0 ? "-" : "";
-    if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(2)}M`;
-    if (a >= 1e3) return `${sign}$${(a / 1e3).toFixed(1)}K`;
+    if (a >= 1e6) return `${sign}¤ ${(a / 1e6).toFixed(2)}M`;
+    if (a >= 1e3) return `${sign}¤ ${(a / 1e3).toFixed(1)}K`;
     return money(v);
 };
 const ADMIN_SUMMARY = {
     overview: (m) => [
         { label: "Players", value: m.players_total, icon: Users },
         { label: "Employed", value: m.players_employed, icon: Briefcase },
-        { label: "Businesses", value: m.businesses_total, icon: Building2 },
+        { label: "Workshops", value: m.businesses_total, icon: Building2 },
         { label: "Active Workers", value: m.active_workers, icon: Activity },
         { label: "Market Value", value: cmoney(m.market_value), icon: TrendingUp },
         { label: "Total Debt", value: cmoney(m.total_debt), icon: Wallet },
     ],
     economy: (m) => [
-        { label: "Businesses", value: m.businesses_total, icon: Building2 },
+        { label: "Workshops", value: m.businesses_total, icon: Building2 },
         { label: "Hiring Now", value: m.businesses_hiring, icon: Briefcase },
         { label: "Active Workers", value: m.active_workers, icon: Activity },
         { label: "Market Value", value: cmoney(m.market_value), icon: TrendingUp },
@@ -81,7 +95,7 @@ const ADMIN_SUMMARY = {
         { label: "Avg Net Worth", value: cmoney(m.avg_net_worth), icon: TrendingUp },
     ],
     city: (m) => [
-        { label: "City Shops", value: `${m.shops_active}/${m.shops_total}`, icon: Store },
+        { label: "Realm Shops", value: `${m.shops_active}/${m.shops_total}`, icon: Store },
         { label: "Job Sectors", value: m.sectors_total, icon: Briefcase },
         { label: "Locations", value: m.locations_total, icon: MapPin },
     ],
@@ -93,6 +107,21 @@ const ADMIN_SUMMARY = {
 };
 function renderAdminLeaf(key, ctx = {}) {
     switch (key) {
+        case "combat_encounters":
+        case "combat_enemies":
+        case "combat_actions":
+        case "combat_outcomes":
+        case "army_units": return <CombatStudio key={key} kind={key}/>;
+        case "world_day_events":
+        case "world_travel_events":
+        case "world_weather": return <EventPickerStudio key={key} kind={key} />;
+        case "atlas": return <AtlasStudio />;
+        case "world_regions": return <MapEditor />;
+        case "world_characters": return <WorldCharacters />;
+        case "world_intents": return <StorytellerDesk />;
+        case "journey_goals":
+        case "story_arcs":
+        case "city_events": return <JourneyStudio key={key} kind={key} />;
         case "stats": return <StatsView />;
         case "feed": return <LiveCityFeed onPlayerClick={ctx.onFeedPlayerClick} />;
         case "economy": return <EconomyTuner />;
@@ -117,8 +146,8 @@ function SummaryCard({ label, value, icon: Icon }) {
                 <Icon className="w-4 h-4 text-neon-cyan" />
             </div>
             <div className="min-w-0">
-                <div className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider leading-tight">{label}</div>
-                <div className="font-display font-bold text-white tnum text-lg leading-tight">{value}</div>
+                <div className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider leading-tight">{de(label)}</div>
+                <div className="font-display font-bold text-white tnum text-lg leading-tight">{de(value)}</div>
             </div>
         </Panel>
     );
@@ -138,7 +167,7 @@ function SortableMainTab({ g, active, customizing, onSelect }) {
                         <GripVertical className="w-3.5 h-3.5" />
                     </span>
                 )}
-                <Icon className="w-3.5 h-3.5" />{g.label}
+                <Icon className="w-3.5 h-3.5" />{de(g.label)}
             </button>
         </div>
     );
@@ -206,8 +235,8 @@ export default function Admin() {
 
     return (
         <div className="space-y-5">
-            <SectionTitle icon={Settings} kicker="Game Master" title="Admin Dashboard"
-                sub="Balance every part of Kaeldor. Tabs are grouped by domain — drag to reorder in Customize mode." />
+            <SectionTitle icon={Settings} kicker={de("Game Master")} title={de("Admin Village")}
+                sub={de("Balance every part of Kaeldor. Tabs are grouped by domain — drag to reorder in Customize mode.")} />
 
             {/* Main groups (draggable) */}
             <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -222,12 +251,11 @@ export default function Admin() {
                 </DndContext>
                 <div className="flex gap-2 shrink-0">
                     <KButton variant={customizing ? "green" : "ghost"} onClick={() => setCustomizing((c) => !c)} data-testid="admin-customize-toggle">
-                        <Settings2 className="w-3.5 h-3.5" /> {customizing ? "Done" : "Customize"}
+                        <Settings2 className="w-3.5 h-3.5" /> {de(customizing ? "Done" : "Customize")}
                     </KButton>
                     {customizing && (
                         <KButton variant="ghost" onClick={resetLayout} data-testid="admin-layout-reset">
-                            <RotateCcw className="w-3.5 h-3.5" /> Reset
-                        </KButton>
+                            <RotateCcw className="w-3.5 h-3.5" />{de(" Reset")}</KButton>
                     )}
                 </div>
             </div>
@@ -235,7 +263,7 @@ export default function Admin() {
             {/* Customize panel: reorder hint + show/hide toggles */}
             {customizing && (
                 <Panel className="p-4 border-neon-cyan/30 space-y-2" data-testid="admin-customize-panel">
-                    <p className="text-[11px] text-muted-foreground font-mono">Drag the <GripVertical className="w-3 h-3 inline" /> handle on a main tab to reorder. Toggle a section below to show/hide it. Your layout is saved to your account.</p>
+                    <p className="text-[11px] text-muted-foreground font-mono">{de("Drag the ")}<GripVertical className="w-3 h-3 inline" />{de(" handle on a main tab to reorder. Toggle a section below to show/hide it. Your layout is saved to your account.")}</p>
                     <div className="flex flex-wrap gap-2">
                         {orderedGroups.map((g) => {
                             const isHidden = hidden.includes(g.key);
@@ -244,7 +272,7 @@ export default function Admin() {
                                     className={cn("inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-mono rounded-sm border transition-colors",
                                         g.key === "overview" ? "border-white/10 text-muted-foreground/40 cursor-not-allowed" :
                                         isHidden ? "border-white/12 text-muted-foreground hover:text-white" : "border-neon-cyan/40 text-neon-cyan")}>
-                                    {isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}{g.label}
+                                    {de(isHidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />)}{de(g.label)}
                                 </button>
                             );
                         })}
@@ -262,12 +290,12 @@ export default function Admin() {
             {/* Sub-tabs for the active group */}
             <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4" data-testid="admin-subtabs">
                 {activeG.children.map((c) => (
-                    <TabBtn key={c.key} active={activeLeaf === c.key} onClick={() => setActiveLeaf(c.key)}>{c.label}</TabBtn>
+                    <TabBtn key={c.key} active={activeLeaf === c.key} onClick={() => setActiveLeaf(c.key)}>{de(c.label)}</TabBtn>
                 ))}
             </div>
 
             {/* Active panel */}
-            <div>{renderAdminLeaf(activeLeaf, { focusPlayer, onFocusHandled: () => setFocusPlayer(null), onFeedPlayerClick })}</div>
+            <div>{de(renderAdminLeaf(activeLeaf, { focusPlayer, onFocusHandled: () => setFocusPlayer(null), onFeedPlayerClick }))}</div>
         </div>
     );
 }
@@ -276,7 +304,7 @@ function TabBtn({ active, onClick, children, icon: Icon }) {
         <button onClick={onClick} data-testid={`admin-tab-${String(children).toLowerCase()}`}
             className={cn("inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono uppercase tracking-wider rounded-sm border transition-colors",
                 active ? "border-neon-cyan text-neon-cyan bg-neon-cyan/10" : "border-white/12 text-muted-foreground hover:text-white hover:border-white/25")}>
-            {Icon && <Icon className="w-3.5 h-3.5" />}{children}
+            {Icon && <Icon className="w-3.5 h-3.5" />}{de(children)}
         </button>
     );
 }

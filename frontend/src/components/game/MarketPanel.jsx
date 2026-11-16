@@ -1,3 +1,4 @@
+import { de } from "@/lib/i18n";
 import { useEffect, useState, useCallback } from "react";
 import { api } from "@/lib/api";
 import { useGame } from "@/context/GameContext";
@@ -15,17 +16,17 @@ function Sparkline({ data, up }) {
     const pts = data.map((v, i) => `${(i / (data.length - 1)) * w},${h - ((v - min) / span) * h}`).join(" ");
     return (
         <svg width={w} height={h} className="shrink-0">
-            <polyline points={pts} fill="none" stroke={up ? "#00FF9C" : "#FF0055"} strokeWidth="1.5" />
+            <polyline points={pts} fill="none" stroke={up ? "#00FF9C" : "#DE8274"} strokeWidth="1.5" />
         </svg>
     );
 }
 
 function fmtPrice(v) {
     if (v == null) return "—";
-    return v < 5 ? `$${v.toFixed(4)}` : `$${v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    return v < 5 ? `¤ ${v.toFixed(4)}` : `¤ ${v.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function MarketPanel({ endpoint, kind, accent = "#00F3FF" }) {
+export function MarketPanel({ endpoint, kind, accent = "#D1B579" }) {
     const { act } = useGame();
     const [assets, setAssets] = useState(null);
     const [portfolio, setPortfolio] = useState(null);
@@ -71,13 +72,12 @@ export function MarketPanel({ endpoint, kind, accent = "#00F3FF" }) {
             <Panel className="p-4 flex items-center justify-between" data-testid={`${kind}-portfolio-summary`}>
                 <div className="flex items-center gap-2">
                     <Wallet className="w-4 h-4" style={{ color: accent }} />
-                    <span className="font-display font-bold text-white text-sm">Your {kind === "crypto" ? "Crypto" : "Stock"} Holdings</span>
+                    <span className="font-display font-bold text-white text-sm">{de("Your ")}{de(kind === "crypto" ? "Relic" : "Commodity")}{de(" Holdings")}</span>
                 </div>
                 <div className="text-right">
-                    <div className="font-mono text-white tnum" data-testid={`${kind}-holdings-value`}>{money(myValue)}</div>
+                    <div className="font-mono text-white tnum" data-testid={`${kind}-holdings-value`}>{de(money(myValue))}</div>
                     <div className={cn("text-[11px] font-mono", myPnl >= 0 ? "text-neon-green" : "text-neon-red")}>
-                        {myPnl >= 0 ? "+" : ""}{money(myPnl)} unrealized
-                    </div>
+                        {de(myPnl >= 0 ? "+" : "")}{de(money(myPnl))}{de(" unrealized")}</div>
                 </div>
             </Panel>
 
@@ -90,33 +90,33 @@ export function MarketPanel({ endpoint, kind, accent = "#00F3FF" }) {
                             <div className="flex items-center justify-between gap-3 flex-wrap">
                                 <div className="min-w-[150px]">
                                     <div className="flex items-center gap-2">
-                                        <span className="font-display font-bold text-white">{a.symbol}</span>
+                                        <span className="font-display font-bold text-white">{de(a.symbol)}</span>
                                         <span className="text-[11px] text-muted-foreground">{a.name}</span>
                                     </div>
                                     <div className="flex items-center gap-2 mt-0.5">
-                                        <span className="font-mono text-sm tnum" style={{ color: accent }} data-testid={`price-${a.id}`}>{fmtPrice(a.price)}</span>
+                                        <span className="font-mono text-sm tnum" style={{ color: accent }} data-testid={`price-${a.id}`}>{de(fmtPrice(a.price))}</span>
                                         <Pill tone={up ? "green" : "red"}>
-                                            {up ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />}
-                                            {" "}{((a.trend ?? a.change ?? 0) * 100).toFixed(2)}%
+                                            {de(up ? <TrendingUp className="w-3 h-3 inline" /> : <TrendingDown className="w-3 h-3 inline" />)}
+                                            {de(" ")}{de(((a.trend ?? a.change ?? 0) * 100).toFixed(2))}%
                                         </Pill>
                                     </div>
                                 </div>
                                 <Sparkline data={a.history} up={up} />
                                 <div className="flex items-end gap-2">
                                     <div className="w-24">
-                                        <KInput type="number" label={h ? `Hold ${h.qty}` : "Qty"} value={qty[a.id] || ""}
+                                        <KInput type="number" label={de(h ? `Hold ${h.qty}` : "Qty")} value={qty[a.id] || ""}
                                             onChange={(e) => setQty((x) => ({ ...x, [a.id]: e.target.value }))}
-                                            placeholder="0" testid={`qty-${a.id}`} />
+                                            placeholder={de("0")} testid={`qty-${a.id}`} />
                                     </div>
-                                    <KButton variant="green" loading={busy === a.id + "buy"} onClick={() => trade(a, "buy")} data-testid={`buy-${a.id}`}>Buy</KButton>
-                                    <KButton variant="ghost" disabled={!h} loading={busy === a.id + "sell"} onClick={() => trade(a, "sell")} data-testid={`sell-${a.id}`}>Sell</KButton>
+                                    <KButton variant="green" loading={busy === a.id + "buy"} onClick={() => trade(a, "buy")} data-testid={`buy-${a.id}`}>{de("Buy")}</KButton>
+                                    <KButton variant="ghost" disabled={!h} loading={busy === a.id + "sell"} onClick={() => trade(a, "sell")} data-testid={`sell-${a.id}`}>{de("Sell")}</KButton>
                                 </div>
                             </div>
                             {h && (
                                 <div className="mt-2 pt-2 border-t border-white/5 text-[11px] font-mono flex gap-4 text-muted-foreground" data-testid={`position-${a.id}`}>
-                                    <span>Position: <span className="text-white">{h.qty}</span> @ {fmtPrice(h.avg_cost)}</span>
-                                    <span>Value: <span className="text-white">{money(h.value)}</span></span>
-                                    <span className={h.pnl >= 0 ? "text-neon-green" : "text-neon-red"}>P&L: {h.pnl >= 0 ? "+" : ""}{money(h.pnl)} ({(h.pnl_pct * 100).toFixed(1)}%)</span>
+                                    <span>{de("Position: ")}<span className="text-white">{de(h.qty)}</span> @ {de(fmtPrice(h.avg_cost))}</span>
+                                    <span>{de("Value: ")}<span className="text-white">{de(money(h.value))}</span></span>
+                                    <span className={h.pnl >= 0 ? "text-neon-green" : "text-neon-red"}>{de("P&L: ")}{de(h.pnl >= 0 ? "+" : "")}{de(money(h.pnl))} ({de((h.pnl_pct * 100).toFixed(1))}%)</span>
                                 </div>
                             )}
                         </Panel>
