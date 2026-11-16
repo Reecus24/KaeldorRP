@@ -141,6 +141,7 @@ async def edit_tile(x:int,y:int,body:TileEdit,admin:dict=Depends(admin_user)):
         world.number(tile.get('travel_multiplier',1),'Reisefaktor',0,100)
         if tile.get('site') is not None:
             site=tile['site'];world.mapping(site,'Ort');world.identifier(site.get('id'))
+            atlas_engine.validate_place_icon(site)
             if not isinstance(site.get('name'),str) or not 1<=len(site['name'])<=120:raise ValueError('Ort braucht einen Namen mit 1–120 Zeichen.')
             if not isinstance(site.get('description'),str) or len(site['description'])>2000:raise ValueError('Beschreibung: höchstens 2000 Zeichen.')
             for kind in ('actions','encounters'):world.ids(site.get(kind),kind)

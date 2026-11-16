@@ -50,6 +50,18 @@ def test_seed_reproducibility_zero_weights_and_template_references():
     assert all(t['site'] is None for t in a['tiles'])
 
 
+def test_owner_place_symbol_survives_generation_and_is_public_only_when_seen():
+    site={**deepcopy(SITES[1]),'map_icon':'castle'}
+    settings={**EXPLORATION_CONFIG,'site_chance':1,'vision_radius':0}
+    a=ex.generate(settings,[BIOMES[0]],[site],'symbols')
+    assert a['tiles'][0]['site']['map_icon']=='castle'
+    p=player();p['world']['region']='wild_0_0'
+    cfg={**DEFAULT_CONFIG,'exploration':settings};ex.sync(p,a,cfg,[])
+    public=ex.public_map(p,a,cfg,[])[0]
+    assert len(public['tiles'])==1 and public['tiles'][0]['place_kind']=='castle'
+    with pytest.raises(ValueError):ex.validate_template('atlas_sites',{**site,'map_icon':'bad'})
+
+
 @pytest.mark.parametrize('patch',[{'width':0},{'width':12.5},{'height':49},{'vision_radius':True},{'site_chance':1.1},{'energy_per_field':float('nan')},{'enabled':1}])
 def test_invalid_settings_rejected(patch):
     with pytest.raises(ValueError):ex.validate_settings({**EXPLORATION_CONFIG,**patch})

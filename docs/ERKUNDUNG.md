@@ -8,6 +8,14 @@ Eine Reise verläuft geradlinig durch angrenzende Felder. Jedes Feld ist begehba
 
 Erst bei der Ankunft werden Strecke und Umgebung aufgedeckt. Neue Fundorte und feste Orte im Sichtbereich geben einmalig die eingestellte Erfahrung und erscheinen in der Reisechronik. Abbruch lässt den Charakter am Ausgangspunkt; bereits verbrauchte Reiseenergie bleibt verbraucht. Bei der ersten Kartenansicht wird die Umgebung des Startorts ohne Erfahrung sichtbar. Offline-Zeit und regelmäßige Abfragen führen zu denselben Ergebnissen.
 
+## Kartengrafik
+
+Die Landschaft wird als skalierbare, gezeichnete Pergamentkarte dargestellt. Zusammenhängende Geländefelder bilden weich gerundete Farbflächen. Wälder, Berge, Hügel, Moor und Auen erhalten passende Zeichnungen; unbekannte Gebiete bleiben unkartiertes Pergament. Die Grafik verwendet ausschließlich die vom Server freigegebenen Felder. Sie ändert weder Koordinaten noch Wege oder Reisekosten.
+
+Ortsnamen werden mit Abstand verteilt und lassen sich zusammen mit dem Raster über die Kartenleiste ein- und ausblenden. Das Raster ist beim Spielen zunächst verborgen und im Editor sichtbar. Die Karte lässt sich per Maus ziehen, mit Touch verschieben und vergrößern. Eine rote Markierung zeigt den eigenen Standort, blaue Fahnen die Mitspieler und eine gestrichelte Linie den ausgewählten Reiseweg.
+
+Fundorte können ein eigenes `map_icon` erhalten: `hamlet`, `ruins`, `camp`, `grove`, `crossroads` oder `castle`. Im Feldeditor gibt es dafür die Auswahl **Kartensymbol**; bei Ortsvorlagen ist das Feld im JSON optional und wird bei der Generierung übernommen. Bereits erzeugte Orte ohne dieses Feld verwenden ihr bisheriges Vorlagen-Symbol. Gelände-Farben stammen weiterhin aus der gespeicherten Welt und werden als gedeckte Kartenfarben dargestellt.
+
 ## Owner-Sandbox
 
 **Sandbox → Offene Welt → Welt & Erkundung** enthält:

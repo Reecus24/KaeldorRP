@@ -29,9 +29,15 @@ def validate_template(kind,d):
         if not re.fullmatch(r'#[0-9a-fA-F]{6}',str(d.get('color'))):raise ValueError('Farbe: sechsstelligen Hexwert verwenden.')
     else:
         ids(d.get('biomes'),'Geländearten')
+        validate_place_icon(d)
         for k in ('prefixes','suffixes'):
             if not isinstance(d.get(k),list) or not d[k] or len(d[k])>100 or any(not isinstance(s,str) or len(s)>50 for s in d[k]):raise ValueError(k+': 1–100 Namensteile mit höchstens 50 Zeichen verwenden.')
         if not isinstance(d.get('daily_events'),bool):raise ValueError('daily_events muss wahr oder falsch sein.')
+
+
+def validate_place_icon(site):
+    if 'map_icon' in site and site['map_icon'] not in ('hamlet','ruins','camp','grove','crossroads','castle'):
+        raise ValueError('Kartensymbol: hamlet, ruins, camp, grove, crossroads oder castle wählen.')
 
 
 def weighted(rows,rng):
@@ -71,6 +77,7 @@ def generate(settings,biomes,sites,seed):
                 site=weighted([s for s in sites if not s['biomes'] or biome['id'] in s['biomes']],rng)
                 if site:
                     tile['site']={k:deepcopy(site[k]) for k in ('id','description','actions','encounters','daily_events')}
+                    if 'map_icon' in site:tile['site']['map_icon']=site['map_icon']
                     tile['site']['name']=rng.choice(site['prefixes'])+rng.choice(site['suffixes'])
             tiles.append(tile)
     return {'generation':secrets.token_hex(12),'revision':0,'seed':seed,'width':settings['width'],'height':settings['height'],
@@ -156,7 +163,8 @@ def public_map(p,atlas,cfg,regions,owner=False):
     for index in sorted(seen):
         t=atlas['tiles'][index];r=region_at(atlas,t['x'],t['y'],regions);b=atlas['biomes'][t['biome']]
         tiles.append({'x':t['x'],'y':t['y'],'biome':t['biome'],'color':b['color'],'terrain_name':b['name'],
-                      'region_id':r['id'],'name':r['name'],'description':r['description'],'place':not r.get('wilderness') or bool(t.get('site')),'visited':index in visited})
+                      'region_id':r['id'],'name':r['name'],'description':r['description'],'place':not r.get('wilderness') or bool(t.get('site')),
+                      'place_kind':(t.get('site') or {}).get('map_icon',(t.get('site') or {}).get('id','hamlet')) if r.get('wilderness') else r.get('map_icon',r.get('biome','hamlet')),'visited':index in visited})
         known.append(r)
     return {'generation':atlas['generation'],'revision':atlas['revision'],'width':atlas['width'],'height':atlas['height'],
             'position':point,'tiles':tiles,'explored':len(seen),'total':len(atlas['tiles']),'discoveries':len(exploration.get('discoveries',[])),
