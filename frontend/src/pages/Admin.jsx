@@ -22,6 +22,7 @@ import JourneyStudio from "./admin/JourneyStudio";
 import StorytellerDesk from "./admin/StorytellerDesk";
 import WorldCharacters from "./admin/WorldCharacters";
 import EventPickerStudio from "./admin/EventPickerStudio";
+import AtlasStudio from "./admin/AtlasStudio";
 import MapEditor from "./admin/MapEditor";
 import CombatStudio from "./admin/CombatStudio";
 import { ConfigEditor, EconomyTuner, TuningPanel, MarketsPanel } from "./admin/EconomyPanels";
@@ -32,7 +33,7 @@ import { LiveCityFeed } from "./admin/OverviewPanels";
 
 const ADMIN_GROUPS = [
     { key: "combat", label: "Combat Sandbox", icon: ShieldRealm, children: [{key:"combat_encounters",label:"Encounters & Battles"},{key:"combat_enemies",label:"NPCs & Animals"},{key:"combat_actions",label:"Combat Actions"},{key:"combat_outcomes",label:"Picker Outcomes"},{key:"army_units",label:"Army Units"}] },
-    { key: "world", label: "Open World", icon: MapPin, children: [{ key: "world_day_events", label: "Day Picker" }, { key: "world_travel_events", label: "Travel Picker" }, { key: "world_weather", label: "Weather Picker" }, { key: "world_intents", label: "Storyteller Desk" }, { key: "world_characters", label: "Characters & Memories" }, { key: "world_regions", label: "Map & Routes" }, { key: "world_npcs", label: "People & Routines" }, { key: "world_actions", label: "Actions & Dice" }, { key: "world_quests", label: "NPC Quests" }, { key: "world_professions", label: "Learned Professions" }, { key: "world_skills", label: "Skills" }, { key: "world_charters", label: "Founding Charters" }, { key: "world_origins", label: "Origin Picker" }] },
+    { key: "world", label: "Open World", icon: MapPin, children: [{ key: "atlas", label: "Welt & Erkundung" }, { key: "world_day_events", label: "Day Picker" }, { key: "world_travel_events", label: "Travel Picker" }, { key: "world_weather", label: "Weather Picker" }, { key: "world_intents", label: "Storyteller Desk" }, { key: "world_characters", label: "Characters & Memories" }, { key: "world_regions", label: "Feste Orte & Wege" }, { key: "world_npcs", label: "People & Routines" }, { key: "world_actions", label: "Actions & Dice" }, { key: "world_quests", label: "NPC Quests" }, { key: "world_professions", label: "Learned Professions" }, { key: "world_skills", label: "Skills" }, { key: "world_charters", label: "Founding Charters" }, { key: "world_origins", label: "Origin Picker" }] },
     { key: "realm", label: "Fantasy Realm", icon: ShieldRealm, children: [{ key: "realm_ranks", label: "Life Ranks" }, { key: "factions", label: "Factions & Ranks" }, { key: "expeditions", label: "Expeditions" }] },
     { key: "journey", label: "Stories & Goals", icon: Sparkles,
       children: [{ key: "journey_goals", label: "Ambitions" }, { key: "story_arcs", label: "Stories" }, { key: "city_events", label: "Realm Events" }] },
@@ -114,6 +115,7 @@ function renderAdminLeaf(key, ctx = {}) {
         case "world_day_events":
         case "world_travel_events":
         case "world_weather": return <EventPickerStudio key={key} kind={key} />;
+        case "atlas": return <AtlasStudio />;
         case "world_regions": return <MapEditor />;
         case "world_characters": return <WorldCharacters />;
         case "world_intents": return <StorytellerDesk />;

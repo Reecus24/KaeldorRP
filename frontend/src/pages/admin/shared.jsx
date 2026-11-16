@@ -17,6 +17,8 @@ import { SortableContext, horizontalListSortingStrategy, useSortable, arrayMove 
 import { CSS } from "@dnd-kit/utilities";
 
 const CONTENT_TYPES = [
+    { key: "atlas_biomes", label: "Geländeart", name: "name" },
+    { key: "atlas_sites", label: "Zufälliger Ort", name: "name" },
     ...[["world_regions", "Map & Routes"], ["world_npcs", "People & Routines"], ["world_actions", "Actions & Dice"], ["world_quests", "NPC Quests"], ["world_professions", "Learned Professions"], ["world_skills", "Skills"], ["world_charters", "Founding Charters"], ["world_origins", "Origin Picker"]].map(([key,label]) => ({key,label,name:"name"})),
     { key: "realm_ranks", label: "Life Ranks", name: "name" },
     { key: "factions", label: "Factions", name: "name" },
@@ -88,7 +90,7 @@ function ContentEditor({ ctype }) {
     const [items, setItems] = useState(null);
     const [modal, setModal] = useState({ open: false, item: null, isNew: false });
     const [worldTemplates, setWorldTemplates] = useState({});
-    useEffect(() => { if (ctype.startsWith("world_")) api.get("/admin/world/templates").then(({data}) => setWorldTemplates(data)).catch(() => {}); }, [ctype]);
+    useEffect(() => { if (ctype.startsWith("world_") || ctype.startsWith("atlas_")) api.get("/admin/world/templates").then(({data}) => setWorldTemplates(data)).catch(() => {}); }, [ctype]);
 
     const load = useCallback(() => api.get(`/admin/content/${ctype}`).then(({ data }) => setItems(data)).catch(() => setItems([])), [ctype]);
     useEffect(() => { setItems(null); load(); }, [ctype, load]);

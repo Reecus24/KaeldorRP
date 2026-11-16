@@ -286,6 +286,19 @@ async def complete(db, p, cfg, payload, at):
     w = state(p, cfg)
     if payload.get("travel_to"):
         w["region"] = payload["travel_to"]
+        if payload.get('atlas'):
+            import exploration
+            from game_engine import add_player_xp
+            atlas=await db.world_atlases.find_one({'_id':'active'})
+            regions=await db.world_regions.find({'active':{'$ne':False}},{'_id':0}).to_list(500)
+            if atlas and atlas['generation']==payload['atlas']['generation']:
+                discoveries=exploration.reveal(p,atlas,payload['atlas']['path'],payload['atlas']['vision_radius'],regions)
+                add_player_xp(p,len(discoveries)*payload['atlas']['discovery_xp'],cfg)
+                payload['discoveries']=[exploration.region_at(atlas,*[index%atlas['width'],index//atlas['width']],regions)['name'] for index in discoveries]
+                for name in payload['discoveries']:
+                    await add_event(db,p['id'],'Neuen Ort entdeckt: '+name+'.','world','success')
+                place=exploration.region_at(atlas,*payload['atlas']['path'][-1],regions)
+                payload['name']=place['name']
         from world_life import finish_travel
         finish_travel(p, cfg, payload, at)
         if w["region"] not in w["visited"]:

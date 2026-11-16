@@ -7,6 +7,7 @@ import routes.world  # noqa: F401
 import routes.map_editor  # noqa: F401
 import routes.world_life  # noqa: F401
 import routes.combat  # noqa: F401
+import routes.exploration  # noqa: F401
 
 app = FastAPI(title="Kaeldor RPG API")
 

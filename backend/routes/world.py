@@ -3,6 +3,7 @@ from core import *  # noqa: F401,F403
 from copy import deepcopy
 import world_engine as world
 from localization import german_content
+import exploration
 
 
 class TalkBody(BaseModel):
@@ -41,7 +42,11 @@ async def world_player(user):
     cfg = await get_config(db)
     w = world.state(p, cfg)
     # Deleted/disabled regions need an escape path; do not strand old saves.
-    if not await db.world_regions.find_one({"id": w["region"], "active": {"$ne": False}}):
+    try:atlas = await exploration.ensure(db,cfg)
+    except ValueError as exc:raise HTTPException(409,str(exc))
+    if atlas:
+        exploration.sync(p,atlas,cfg,await catalog('world_regions'))
+    if not await exploration.resolve_region(db,cfg,w['region'],atlas=atlas):
         regions = await catalog("world_regions")
         preferred = next((r for r in regions if r["id"] == cfg["world"]["start_region"]), None)
         w["region"] = (preferred or (regions[0] if regions else {"id": None}))["id"]
@@ -67,7 +72,8 @@ async def skill_definitions(user: dict = Depends(current_user)):
 
 @api.get("/admin/world/templates")
 async def world_templates(admin: dict = Depends(admin_user)):
-    return {kind: german_content(definitions[1][0]) for kind, definitions in world.WORLD_CONTENT.items()}
+    from exploration_content import EXPLORATION_CONTENT
+    return {kind: german_content(definitions[1][0]) for kind, definitions in {**world.WORLD_CONTENT,**EXPLORATION_CONTENT}.items()}
 
 
 @api.get("/admin/players/{player_id}/world")
@@ -93,7 +99,7 @@ async def edit_world_character(player_id: str, body: dict, admin: dict = Depends
             raise ValueError("Use the region, profession, skills, training and memories fields.")
         if "region" in body:
             world.identifier(body["region"])
-            if not await db.world_regions.find_one({"id": body["region"], "active": {"$ne": False}}):
+            if not await exploration.resolve_region(db,cfg,body['region']):
                 raise ValueError("Choose an active region ID.")
         if body.get("profession") is not None:
             world.identifier(body["profession"])
@@ -137,6 +143,8 @@ async def edit_world_character(player_id: str, body: dict, admin: dict = Depends
 async def world_view(user: dict = Depends(current_user)):
     p, cfg, w = await world_player(user)
     regions, professions, npcs = await catalog("world_regions"), await catalog("world_professions"), await catalog("world_npcs")
+    atlas = await exploration.ensure(db,cfg)
+    local_action_ids = await exploration.local_ids(db,p,cfg,'actions')
     profmap, npcmap = {v["id"]: v for v in professions}, {v["id"]: v for v in npcs}
     for prof in professions:
         prof["reason"] = world.requirements_reason(p, prof.get("requirements", {}), profmap)
@@ -144,6 +152,7 @@ async def world_view(user: dict = Depends(current_user)):
     all_actions = await catalog("world_actions")
     all_actions += [{**i["definition"], "intent_id": i["id"], "narrative": i["text"]} for i in w["intents"] if i["status"] == "approved"]
     for a in all_actions:
+        if a['id'] in local_action_ids:a={**a,'regions':[w['region']]}
         if not a["regions"] or w["region"] in a["regions"]:
             a["reason"] = world.action_reason(p, a, cfg, profmap, npcmap)
             a["outcomes"] = world.probabilities(p, a, cfg)
@@ -174,13 +183,24 @@ async def world_view(user: dict = Depends(current_user)):
     living = await scene(db, p, cfg, profmap, npcmap)
     others = await db.players.find({"id": {"$ne": p["id"]}, "world.region": {"$exists": True}}, {"_id": 0, "id": 1, "name": 1, "world.region": 1, "world.profession": 1, "world.rp_status": 1, "current_activity": 1, "last_seen": 1}).to_list(500)
     presence = [public_presence(other, cfg) for other in others]
+    if atlas:
+        for other in presence:
+            other['coordinates']=exploration.coordinates(other['region'],atlas,regions)
+            if other.get('travel'):
+                other['travel']['coordinates']=exploration.coordinates(other['travel']['to'],atlas,regions)
     for region in regions:
         for edge in region["connections"]:
             edge["weather_minutes"] = edge["minutes"] * (living["weather"]["travel_multiplier"] if living["weather"] else 1)
     nearby = await db.players.find({"world.region": w["region"], "id": {"$ne": p["id"]}}, {"_id": 0, "id": 1, "name": 1, "world.profession": 1, "world.region": 1}).to_list(100)
     await save_player(p)
     from npc_dialogue import availability
-    return {"world": w, "regions": regions, "map": cfg["world_map"], "life": living, "presence": presence, "npcs": npcs, "actions": actions, "professions": professions,
+    atlas_view=None
+    if atlas:
+        atlas_view,regions=exploration.public_map(p,atlas,cfg,regions)
+        known={r['id'] for r in regions}
+        npcs=[n for n in npcs if n['region'] in known]
+        groups=[f for f in groups if f['region'] in known or f['member']]
+    return {"world": w, "regions": regions, "map": cfg["world_map"], "atlas":atlas_view, "life": living, "presence": presence, "npcs": npcs, "actions": actions, "professions": professions,
             "skills": await catalog("world_skills"), "charters": charters, "foundings": groups, "nearby_players": nearby,
             "blocked": world.busy_reason(p), "ai": availability(cfg), "time_scale": cfg["time_scale"], "max_foundings": cfg["world"]["max_foundings"]}
 
@@ -218,6 +238,8 @@ async def world_action(action_id: str, body: WorldActionBody = WorldActionBody()
         a = deepcopy(intent["definition"])
     if not a:
         raise HTTPException(404, "This action is no longer available.")
+    if a['id'] in await exploration.local_ids(db,p,cfg,'actions'):
+        a={**a,'regions':[w['region']]}
     professions = {x["id"]: x for x in await catalog("world_professions")}
     npcs = {x["id"]: x for x in await catalog("world_npcs")}
     if body.founding_id:

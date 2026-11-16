@@ -6,6 +6,8 @@ from realm_engine import COLLECTIONS as REALM_COLLECTIONS, validate_definition a
 from world_engine import COLLECTIONS as WORLD_COLLECTIONS, validate_definition as validate_world
 from combat_engine import COLLECTIONS as COMBAT_COLLECTIONS, validate_definition as validate_combat
 from localization import german_content
+from exploration_content import EXPLORATION_CONTENT
+from exploration import validate_template
 
 
 @api.get("/admin/journey/templates")
@@ -49,6 +51,8 @@ async def admin_create(ctype: str, body: dict, admin: dict = Depends(admin_user)
     body.pop("_id", None)
     try:
         validate_content(body)
+        if ctype in EXPLORATION_CONTENT:
+            validate_template(ctype, body)
         if ctype in COMBAT_COLLECTIONS:
             validate_combat(ctype, body)
         if ctype in WORLD_COLLECTIONS:
@@ -79,6 +83,8 @@ async def admin_update(ctype: str, item_id: str, body: dict, admin: dict = Depen
     body["id"] = item_id
     try:
         validate_content(body)
+        if ctype in EXPLORATION_CONTENT:
+            validate_template(ctype, {k:v for k,v in {**existing,**body}.items() if k!='_id'})
         if ctype in COMBAT_COLLECTIONS:
             validate_combat(ctype, {k: v for k, v in {**existing, **body}.items() if k != "_id"})
         if ctype in WORLD_COLLECTIONS:

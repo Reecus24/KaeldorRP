@@ -11,6 +11,14 @@ See [Open-world RP and Owner guide](docs/OPEN_WORLD_RP.md) for the current syste
 See [Combat, co-op battles and Owner picker controls](docs/COMBAT.md) for NPC/animal encounters, shared rounds, army objectives and editable combat rules.
 NPC dialogue currently uses written responses and per-character memories; a self-hosted AI is planned later.
 
+## Erkundbare Zufallswelt
+
+Die gemeinsame Welt wird einmal erzeugt und dauerhaft gespeichert. Jeder Charakter deckt seine
+eigene Karte auf und kann beliebige Geländefelder bereisen. Neue Orte, Tagebuch-Entdeckungen,
+Geländeaktionen und Kämpfe sind eingebunden. Die Owner-Sandbox enthält einen Generator mit
+Vorschau, Feldbearbeitung und editierbaren Gelände-/Ortsvorlagen.
+Siehe [Erkundung und Sandbox](docs/ERKUNDUNG.md) für Regeln, Speicherung und Grenzen.
+
 ## Local setup
 
 Use Python 3.11+ and Node.js 20+. Validation for this repair used Python 3.13 and Node.js 24.

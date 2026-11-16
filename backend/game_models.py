@@ -110,12 +110,14 @@ def new_player(user_id, name, background, bg=None):
 from world_content import WORLD_CONFIG
 from world_map import DEFAULT_WORLD_MAP
 from world_life_content import LIFE_CONFIG
+from exploration_content import EXPLORATION_CONFIG
 
 DEFAULT_CONFIG = {
     "id": "global",
     "world": WORLD_CONFIG,
     "world_map": DEFAULT_WORLD_MAP,
     "world_life": LIFE_CONFIG,
+    "exploration": EXPLORATION_CONFIG,
     "combat": COMBAT_CONFIG,
     "realm": {
         "faction_rejoin_hours": 72.0,

@@ -105,9 +105,12 @@ async def game_state(user: dict = Depends(current_user)):
     from copy import deepcopy
     from realm_engine import standing
     region_id = p.get("world", {}).get("region", cfg["world"]["start_region"])
-    location = await db.world_regions.find_one({"id": region_id}, {"_id": 0, "id": 1, "name": 1})
-    travel_to = (p.get("current_activity") or {}).get("payload", {}).get("travel_to")
-    destination = await db.world_regions.find_one({"id": travel_to}, {"_id": 0, "id": 1, "name": 1}) if travel_to else None
+    import exploration
+    location = await exploration.resolve_region(db,cfg,region_id)
+    location = {k:location[k] for k in ('id','name')} if location else None
+    travel_payload = (p.get("current_activity") or {}).get("payload", {})
+    travel_to = travel_payload.get("travel_to")
+    destination = {'id':travel_to,'name':travel_payload['name']} if travel_to else None
     public_player = deepcopy(p)
     if (public_player.get("current_activity") or {}).get("kind") in ("expedition", "world"):
         public_player["current_activity"]["payload"] = {}

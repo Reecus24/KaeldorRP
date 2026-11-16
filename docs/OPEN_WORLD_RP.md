@@ -5,6 +5,15 @@ The main screen is now the world atlas. The previous village overview remains at
 remain available. This is a map/text RP, with server-owned travel and checks. There
 is no real-time 2D/3D movement layer.
 
+## Neue Weltkarte
+
+Die freie, zufällig erzeugte Erkundungswelt ist jetzt die Standardkarte. Jedes Feld ist
+bereisbar; jeder Charakter entdeckt Gelände und neue Orte für sich. Die festen Orte
+bleiben als Anker für NPCs und Aufträge erhalten. Der bisherige dekorative Atlas mit
+festen Verbindungen ist weiterhin verfügbar, wenn freie Erkundung deaktiviert wird.
+Die folgenden Hinweise zu festen Wegen beziehen sich auf diesen älteren Modus.
+Siehe [Erkundungsregeln und neuer Owner-Editor](ERKUNDUNG.md).
+
 ## Playing together
 
 Use separate accounts on the same running backend. **Together & chat** shows

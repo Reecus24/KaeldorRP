@@ -94,6 +94,8 @@ def validate_config(config, defaults):
     validate_map(config["world_map"])
     from world_life import validate_settings as validate_life
     validate_life(config["world_life"])
+    from exploration import validate_settings as validate_exploration
+    validate_exploration(config['exploration'])
     from realm_engine import validate_settings
     validate_settings(config["realm"])
     journey = config.get("journey", {})

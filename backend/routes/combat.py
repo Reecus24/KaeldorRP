@@ -32,7 +32,9 @@ async def eligibility(p,d,cfg):
     if reason:return reason
     if p.get("registered_shift"):return "Cancel your reserved work shift before fighting."
     if p["health"]<cfg["combat"]["min_health"]:return "Recover your health before fighting."
-    if d["regions"] and p["world"]["region"] not in d["regions"]:return "Travel to one of this encounter's locations."
+    if d["regions"] and p["world"]["region"] not in d["regions"]:
+        from exploration import local_ids
+        if d['id'] not in await local_ids(db,p,cfg,'encounters'):return "Travel to one of this encounter's locations."
     until=parse_dt(p.get("cooldowns",{}).get("combat_"+d["id"]))
     if until and until>now_utc():return "Available again at "+until.isoformat()+" (real time)."
     if d.get("faction_id"):

@@ -79,6 +79,10 @@ async def snapshot(db,key,kind,cfg,region=None,at=None):
 async def day_state(db,region,cfg,at=None):
     date=game_now(cfg,at).date().isoformat()
     weather=await snapshot(db,"weather_"+date,"world_weather",cfg,at=at)
+    if str(region).startswith('wild_'):
+        from exploration import resolve_region
+        place=await resolve_region(db,cfg,region)
+        if not place or not place.get('daily_events'):return None,weather
     key="day_"+sha256((date+":"+str(region)).encode()).hexdigest()[:32]
     event=await snapshot(db,key,"world_day_events",cfg,region,at) if region else None
     return event,weather
@@ -146,7 +150,7 @@ async def prepare_travel(db,p,target,minutes,cfg,at=None):
 def finish_travel(p,cfg,payload,at):
     state=w.state(p,cfg)
     trip={"id":payload.get("id",at.isoformat()),"from":payload.get("travel_from"),"to":payload["travel_to"],"name":payload["name"],"at":at.isoformat(),
-          "weather":payload.get("weather"),"minutes":payload.get("travel_minutes"),"event_name":(payload.get("encounter") or {}).get("name")}
+          "weather":payload.get("weather"),"minutes":payload.get("travel_minutes"),"event_name":(payload.get("encounter") or {}).get("name"),'discoveries':payload.get('discoveries',[])}
     log=state.setdefault("travel_log",[])
     if not any(t["id"]==trip["id"] for t in log):state["travel_log"]=(log+[trip])[-cfg["world"]["report_limit"]:]
     if payload.get("encounter"):
